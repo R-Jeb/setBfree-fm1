@@ -58,6 +58,14 @@
   td:first-child { white-space: nowrap; font-weight: 600; }
   .feat { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
   .feat p { margin: 0; color: var(--dim); font-size: .93rem; }
+  /* contents */
+  nav.toc { border-bottom: 1px solid var(--line); background: var(--panel); }
+  nav.toc .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 14px; padding-bottom: 14px; }
+  nav.toc .lbl { color: var(--dim); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; margin-right: 6px; }
+  nav.toc a { color: var(--fg); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .92rem; }
+  nav.toc a:hover { border-color: var(--amber); }
+  nav.toc a .n { font: 700 .75rem var(--mono); color: var(--amber); margin-right: 6px; }
+  section[id] { scroll-margin-top: 70px; }
   footer { padding: 32px 0 48px; color: var(--dim); font-size: .85rem; }
   @media (max-width: 760px) {
     .hero .wrap { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; padding-bottom: 32px; }
@@ -95,6 +103,15 @@
     </div>
   </div>
 </header>
+
+<nav class="toc" aria-label="On this page"><div class="wrap">
+  <span class="lbl">On this page</span>
+  <a href="#install"><span class="n">1</span>Install</a>
+  <a href="#screens"><span class="n">2</span>The screens</a>
+  <a href="#controls"><span class="n">3</span>The controls (FM-1)</a>
+  <a href="#controls-smk37"><span class="n">4</span>SMK-37 controls</a>
+  <a href="#more"><span class="n">5</span>More</a>
+</div></nav>
 
 <main>
 <section id="install">
@@ -185,7 +202,7 @@
 
 <section id="controls">
   <div class="wrap">
-    <h2>The controls</h2>
+    <h2>The controls (FM-1)</h2>
     <p class="sub">Everything also goes over MIDI (USB or the TRS jack) with setBfree's controller numbers: the list is in <a href="https://github.com/R-Jeb/setBfree-fm1/blob/main/README_ORGAN.md">README_ORGAN.md</a>.</p>
     <div class="card" style="padding:4px 8px; overflow-x:auto">
       <table>
@@ -209,6 +226,39 @@
   </div>
 </section>
 
+<section id="controls-smk37">
+  <div class="wrap">
+    <h2>The controls on the M-Vave SMK-37</h2>
+    <p class="sub">B3 ORGAN also runs on the SMK-37 Pro, Elite and MKE-P37, experimental, laid out for playing live: the pads are the drawbars. The packages are in the <a href="https://github.com/R-Jeb/setBfree-fm1/releases/latest">release</a> (this page installs the FM-1's only); how to install them, and what to back up first: <a href="https://github.com/R-Jeb/setBfree-fm1/blob/main/README_SMK37.md">README_SMK37.md</a>.</p>
+    <div class="card" style="padding:4px 8px; overflow-x:auto">
+      <table>
+        <tr><th>Control</th><th>What it does</th></tr>
+        <tr><td>37 keys, OCTAVE− / +</td><td>Play the manual PARA chose, shift the octave; on the pedal two octaves lower (C1 to C4)</td></tr>
+        <tr><td>Pads, top row</td><td>Push a drawbar in (16' to 1 1/3', one column under each knob): a tap one step, held a step every 1/4 s</td></tr>
+        <tr><td>Pads, bottom row</td><td>Pull a drawbar out, the same way. The pads light in the drawbars' colours, brighter the further out</td></tr>
+        <tr><td>PATCH</td><td>The bank of pads and faders: the upper manual, or the lower manual and the pedal (lit); the screen follows</td></tr>
+        <tr><td>PARA</td><td>The keys play the upper manual, the lower (lit) or the pedal (blinking)</td></tr>
+        <tr><td>KNOB BANK / FADER BANK</td><td>Vibrato / chorus on or off for the upper / the lower manual (lit: on)</td></tr>
+        <tr><td>ARP, NOTE REPEAT, SCALE, CHORD</td><td>Percussion on / off, soft, fast, 3rd (lit: on, soft, fast, 3rd), from any page</td></tr>
+        <tr><td>BT</td><td>Leslie: stop, slow, fast (lit, blinking slowly, blinking fast)</td></tr>
+        <tr><td>Mod wheel</td><td>Leslie too: down slow, middle stop, up fast</td></tr>
+        <tr><td>FX</td><td>Overdrive on / off (lit: on)</td></tr>
+        <tr><td>SEQ REC</td><td>Store the sound in one of your programs 112 to 127: SEQ REC, &lt; &gt; to the slot, SEQ REC again (any other button or 5 s cancels)</td></tr>
+        <tr><td>&lt; &gt;</td><td>The presets: setBfree's registrations, then your own 112 to 127</td></tr>
+        <tr><td>Faders, bank 1</td><td>1: the upper 1'; 2, 3, 4: the equalizer's bass, middle, treble</td></tr>
+        <tr><td>Faders, bank 2</td><td>1: the lower 1'; 3, 4: the pedal's 16' and 8'</td></tr>
+        <tr><td>K1 to K4</td><td>As KNOB 1 to 4 on the FM-1: the page, vibrato / chorus type, drive, reverb</td></tr>
+        <tr><td>K5, K6</td><td>SELECT, ALGORITHM (as on the FM-1)</td></tr>
+        <tr><td>K7, K8</td><td>Swell, volume</td></tr>
+        <tr><td>Pedal jack</td><td>Swell from an expression pedal (toe down is louder); move it through its whole travel once</td></tr>
+        <tr><td>MIDI out</td><td>USB and the TRS jack, channel 1: the keys with velocity and octave, the pitch wheel, the mod wheel (CC 1)</td></tr>
+        <tr><td>GLOBE, SEQ, SEQ PLAY</td><td>Free</td></tr>
+      </table>
+    </div>
+    <p class="small">A drawbar's fader works like a drawbar: up is in (0), down is out (8). A fader takes over only once it reaches the value it sets, so nothing jumps after a bank change or a preset.</p>
+  </div>
+</section>
+
 <section id="more">
   <div class="wrap">
     <h2>More</h2>
@@ -216,7 +266,7 @@
       <div class="card"><h3>Editor</h3><p>Drawbars of all three manuals, presets, your own programs 112 to 127, overdrive character, Leslie speeds, tuning and key click, the equalizer, and a backup to a file. <a href="editor/">Open it</a>.</p></div>
       <div class="card"><h3>Play in the browser</h3><p>The same organ engine in the browser, with the computer keyboard or a MIDI keyboard: a first impression. <a href="play/">Play</a>.</p></div>
       <div class="card"><h3>setBfree</h3><p>The tonewheels, the preamp, the vibrato scanner and the Leslie follow setBfree's model and data, in integers and measured against it.</p></div>
-      <div class="card"><h3>Releases</h3><p>What changed in each version: the <a href="https://github.com/R-Jeb/setBfree-fm1/releases">release notes</a>. Please report what sounds different from setBfree.</p></div>
+      <div class="card"><h3>Releases</h3><p>What changed in each version: the <a href="https://github.com/R-Jeb/setBfree-fm1/blob/main/CHANGELOG.md">changelog</a> and the <a href="https://github.com/R-Jeb/setBfree-fm1/releases">release notes</a>. Please report what sounds different from setBfree.</p></div>
     </div>
   </div>
 </section>
