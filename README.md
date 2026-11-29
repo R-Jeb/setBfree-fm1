@@ -18,10 +18,10 @@ build.
 
 **Edit it from the browser:** [r-jeb.github.io/setBfree-fm1/editor](https://r-jeb.github.io/setBfree-fm1/editor/) (Chrome or Edge, the FM-1 on USB): drawbars, vibrato, percussion, overdrive with its character, Leslie, reverb, and your own programs 112 to 127. Reading the FM-1, storing programs, the extended parameters and the backup need firmware 0.5.
 
-> **Status:** 0.5.1, tested by one person on an FM-1 (0.4 on one with the older flash chip, Puya P25Q80, and on one with the newer one, UC25HQ80). Please report what sounds different from setBfree.
+> **Status:** 0.7.2, tested on an FM-1 (0.4 on one with the older flash chip, Puya P25Q80, and on one with the newer one, UC25HQ80). What changed in each release: [CHANGELOG.md](CHANGELOG.md). Please report what sounds different from setBfree.
 
 > **Also for the M-Vave SMK-37 (Pro, Elite, MKE-P37), experimental:** the same organ on the 37-key keyboard, with its
-> pads as drawbars, its faders, wheels and knobs. Tested in an emulator only, not yet on a real keyboard: see
+> pads as drawbars, its faders, wheels and knobs, MIDI out. Tested on an SMK-37 Elite by a user and in an emulator: see
 > [README_SMK37.md](README_SMK37.md), and please report how it goes if you try it.
 
 ## What you get
