@@ -1,7 +1,7 @@
 # The SMK-37's controls (BOARD=smk37 tests/run_host.sh tests/scripts/smk37.txt): build/host/smk37-T.png, the pads under the screen.
 # Standard B (88 8000 000) at the start. Pads: top row 0..7 (in, less), bottom row 8..15 (out, more), one column a drawbar.
 50 enc 0 1
-# the upper 4' out to 6 (column 3, bottom: six taps), the 16' in to 6 (column 0, top: two taps), 2 2/3' held 1.2 s: 0 -> 5 (a step at once, then every 250 ms)
+# the upper 4' out to 6 (column 3, bottom: six taps), the 16' in to 6 (column 0, top: two taps), 2 2/3' held 1.2 s: 0 -> 8 (a step at once, then every 125 ms: all the way in 1 s)
 200 pad 11 100
 210 pad 11 0
 260 pad 11 90

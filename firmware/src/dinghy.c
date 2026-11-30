@@ -531,13 +531,13 @@ typedef uint32_t keys_t;
 #if BOARD_SMK37
 /* ---- the SMK-37's own controls (README_SMK37.md). The pads are the drawbars 16' .. 1 1/3' of a manual, one column under each
  * knob: the top pad pushes the drawbar in (down to 0), the bottom pad pulls it out (up to 8): a tap one step; held, a step every
- * SMK_PAD_EVERY ms (the whole way in 2 s). One bank switch for
+ * SMK_PAD_EVERY ms (the whole way in 1 s). One bank switch for
  * pads and faders (PATCH; the screen follows): bank 1 the upper manual, the faders its 1' and the
  * equalizer's bass, middle, treble; bank 2 the lower manual, the faders its 1', -, the pedal's 16' and 8'. A drawbar's fader works as
  * a drawbar: up is in (0), down is out (8); the equalizer's: up is more. A fader takes over only once it passes the value it sets
  * (no jump after a bank, a preset or the editor changed it). The mod wheel: down slow, middle stop, up fast.
  * The pedal jack: the swell, once a pedal has moved. */
-#define SMK_PAD_EVERY 250u                      /* a pad held: a step every 250 ms after the first (no velocity: a tap is one step) */
+#define SMK_PAD_EVERY 125u                      /* a pad held: a step every 125 ms after the first (no velocity: a tap is one step) */
 enum { SMK_B_ARP = 6, SMK_B_NOTE_REPEAT = 7, SMK_B_SCALE = 8, SMK_B_CHORD = 9, SMK_B_GLOBE = 10, SMK_B_BT = 11,   /* the printed names */
        SMK_B_PATCH = 12, SMK_B_PARA = 13, SMK_B_FX = 14, SMK_B_SEQ = 15, SMK_B_PLAY = 16, SMK_B_REC = 17 };
 #define SMK_PEDAL_OCT 2                         /* the keys on the pedal manual: two octaves down (C3 .. C6 plays C1 .. C4) */

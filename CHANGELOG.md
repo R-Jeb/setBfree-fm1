@@ -5,6 +5,11 @@ All notable changes to B3 ORGAN (setBfree-fm1), per release. The format follows
 [Releases](https://github.com/R-Jeb/setBfree-fm1/releases) page. Since 0.5, settings and your own programs are kept
 through every update.
 
+## [0.7.3] - 2026-11-30
+
+### Changed
+- SMK-37: a pad held moves its drawbar twice as fast: a step every 1/8 s, 0 to 8 in about 1 s (was 1/4 s and 2 s).
+
 ## [0.7.2] - 2026-11-28
 
 Layout and features; the sound engine is unchanged.
@@ -124,6 +129,7 @@ First test on a real SMK-37 Elite ([#57](https://github.com/R-Jeb/setBfree-fm1/i
   V1-C3, percussion, overdrive, reverb, Leslie with horn and drum, all 110 setBfree programs. Integer arithmetic only,
   compared with setBfree on a Raspberry Pi.
 
+[0.7.3]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7.3
 [0.7.2]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7.2
 [0.7.1]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7.1
 [0.7]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7
