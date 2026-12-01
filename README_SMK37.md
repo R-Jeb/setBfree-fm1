@@ -3,7 +3,8 @@
 > **Experimental, first tested on a real keyboard.** A player has run B3 ORGAN on an SMK-37 Elite
 > ([issue #57](https://github.com/R-Jeb/setBfree-fm1/issues/57)); what he found (the expression pedal's direction,
 > the swell's minimum) is fixed in 0.7.1; 0.7.2 lays the buttons and pads out for playing live, after
-> his ideas, and adds MIDI out and saving on the keyboard (the emulator only so far). The Pro and MKE-P37 packages have run only in Joakim
+> his ideas, and adds MIDI out and saving on the keyboard; he has played the new layout and confirmed MIDI out over USB and
+> the TRS jack. The Pro and MKE-P37 packages have run only in Joakim
 > Eriksson's [SMK-37 emulator](https://joakimeriksson.github.io/fm1-emu/smk37/). If you try one on your SMK-37,
 > **please tell us how it went**: open a
 > [test report](https://github.com/R-Jeb/setBfree-fm1/issues/new?template=smk37-report.md), whether it works or not.
@@ -63,8 +64,8 @@ MIDI out (USB and the TRS jack, channel 1): the keys with their velocity and the
 down are the organ's only), the pitch wheel (pitch bend, the whole travel = 2 semitones on most synths) and the mod
 wheel (CC 1; it still switches the Leslie as well). The pads, knobs and faders send nothing. A program that sends
 MIDI back to the keyboard on channel 1 plays the upper manual twice: switch that echo off there.
-The TRS jack is new and not yet tried on a keyboard; it needs a 3.5 mm to MIDI adapter (type A, as far as known: if a
-synth does not answer, try type B). Please report whether it works.
+The TRS jack works (confirmed on an SMK-37 Elite, #57); it needs a 3.5 mm to MIDI adapter (type A as far as known: if a
+synth does not answer, try type B).
 
 Differences to the FM-1: no TRS MIDI IN (MIDI comes in over USB only); the update loader's screen stays dark while
 an update writes.

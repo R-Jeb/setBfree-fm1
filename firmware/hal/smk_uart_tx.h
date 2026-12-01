@@ -9,7 +9,7 @@
  *   smk_trs_tick()           from the 10 kHz timer tick, also nested in the audio render: one byte when the last has gone
  *                            (~2500 bytes/s of the line's 3125), never a wait. A byte not gone in 30 ticks (3 ms) is given
  *                            up; after 4 in a row the jack stays quiet (no UART: nothing hangs).
- * Not yet confirmed on a unit (the guide's status: analysis). The jack is said to be type A; if a synth does not answer, try
+ * Confirmed on an SMK-37 Elite (B3 ORGAN 0.7.2, issue #57). The jack is said to be type A; if a synth does not answer, try
  * a type B adapter. */
 #pragma once
 #include <stdint.h>

@@ -16,7 +16,7 @@ Layout and features; the sound engine is unchanged.
 
 ### Added
 - SMK-37: MIDI out on channel 1, over USB and the TRS jack: the keys with velocity and octave, the pitch wheel and the
-  mod wheel (CC 1). The TRS jack has not been tried on a keyboard yet.
+  mod wheel (CC 1). Confirmed on an SMK-37 Elite over USB and the TRS jack after the release (#57).
 - FM-1 and SMK-37: save on the unit. SAVE (FM-1) or SEQ REC (SMK-37), PRESETS or `<` `>` picks a program 112-127,
   SAVE / SEQ REC again stores it.
 - FM-1 and SMK-37: the upper and lower pages show the equalizer's bass, middle and treble next to the pedal's drawbars.
