@@ -5,6 +5,14 @@ All notable changes to B3 ORGAN (setBfree-fm1), per release. The format follows
 [Releases](https://github.com/R-Jeb/setBfree-fm1/releases) page. Since 0.5, settings and your own programs are kept
 through every update.
 
+## [0.7.4] - 2026-12-03
+
+### Fixed
+- SMK-37: the mod wheel sent a stream of CC 1 values at rest and did not reach 0 or 127 on some units
+  ([#70](https://github.com/R-Jeb/setBfree-fm1/issues/70)). Its reading is now smoothed with a little hysteresis, its
+  travel is learned from the smoothed value only, and the last few counts at each end are held as the end. The same
+  reading switches the Leslie.
+
 ## [0.7.3] - 2026-11-30
 
 ### Changed
@@ -129,6 +137,7 @@ First test on a real SMK-37 Elite ([#57](https://github.com/R-Jeb/setBfree-fm1/i
   V1-C3, percussion, overdrive, reverb, Leslie with horn and drum, all 110 setBfree programs. Integer arithmetic only,
   compared with setBfree on a Raspberry Pi.
 
+[0.7.4]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7.4
 [0.7.3]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7.3
 [0.7.2]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7.2
 [0.7.1]: https://github.com/R-Jeb/setBfree-fm1/releases/tag/v0.7.1

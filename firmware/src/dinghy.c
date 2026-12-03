@@ -621,16 +621,41 @@ static void smk_pads(uint32_t now)
     }
     padled_flush();
 }
-static int32_t mw_lo = 474, mw_hi = 629;        /* the mod wheel's travel (a unit's; it widens to what the wheel reaches) */
-static void smk_modwheel(void)                  /* the mod wheel in three parts (up = a lower reading): slow, stop, fast */
+/* the mod wheel: its reading smoothed once a scan frame (1.6 ms; an eighth of each step) with 2 counts of hysteresis, the
+ * travel learned from the smoothed value only (one noisy sample does not widen it), SMK_MW_END counts at each end held
+ * as the end: the wheel at rest sends 0 or 127, not a wobble around 3 .. 9 (issue #70) */
+#define SMK_MW_END 6
+static int32_t mw_lo = 474, mw_hi = 629, mw_now = -1;   /* the travel (a unit's; it widens to what the wheel reaches), the reading */
+static void smk_mw_read(void)
+{
+    static int32_t acc;
+    static uint32_t frame;
+    int32_t raw = fm1_in.wheel[1], r;
+    if (!raw || fm1_in.frames == frame) return;
+    frame = fm1_in.frames;
+    if (mw_now < 0) { acc = raw << 4; mw_now = raw; return; }
+    acc += ((raw << 4) - acc) / 8;
+    r = (acc + 8) >> 4;
+    if (r > mw_now + 2) mw_now = r - 2;
+    else if (r < mw_now - 2) mw_now = r + 2;
+    if (fm1_in.frames < 300u) return;           /* (the readings settle: about 0.5 s) */
+    if (mw_now < mw_lo) mw_lo = mw_now;
+    if (mw_now > mw_hi) mw_hi = mw_now;
+}
+static int32_t smk_mw_pos(int32_t top)          /* 0 down .. top up (up = a lower reading) */
+{
+    int32_t lo = mw_lo + SMK_MW_END, hi = mw_hi - SMK_MW_END, v = mw_now;
+    if (v <= lo) return top;
+    if (v >= hi) return 0;
+    return (hi - v) * top / (hi - lo);
+}
+static void smk_modwheel(void)                  /* the mod wheel in three parts: slow, stop, fast */
 {
     static int32_t zone = -1;
-    int32_t raw = fm1_in.wheel[1], pos, z, lo, hi;
-    if (!raw) return;
-    if (raw < mw_lo) mw_lo = raw;
-    if (raw > mw_hi) mw_hi = raw;
-    lo = mw_lo; hi = mw_hi;
-    pos = (hi - raw) * 300 / (hi - lo);         /* 0 down .. 300 up */
+    int32_t pos, z;
+    smk_mw_read();
+    if (mw_now < 0) return;
+    pos = smk_mw_pos(300);                      /* 0 down .. 300 up */
     z = zone < 0 ? (pos < 100 ? 0 : pos < 200 ? 1 : 2) : zone;
     if (zone >= 0) {                            /* a margin of 12 around the borders: no flutter */
         if (pos < 100 - 12) z = 0;
@@ -659,8 +684,8 @@ static void smk_wheels_out(void)
     b = smk_pw_bend(&pw, used, fm1_ms) * 8192 / (SMK_PW_ST * 4096);
     b = b > 8191 ? 8191 : b < -8192 ? -8192 : b;
     if (b != last_b && fm1_ms - t_b >= SMK_WHEEL_MS) { last_b = b; t_b = fm1_ms; b += 8192; midi_send(0xE0u | SMK_MIDI_CH, (uint32_t)b & 0x7Fu, (uint32_t)b >> 7); }
-    m = (mw_hi - fm1_in.wheel[1]) * 127 / (mw_hi - mw_lo);
-    m = m < 0 ? 0 : m > 127 ? 127 : m;
+    if (mw_now < 0) return;
+    m = smk_mw_pos(127);                        /* (smk_modwheel read it this loop) */
     if (last_m < 0) last_m = m;                 /* (its place at power-on is not sent: only a move) */
     if (m != last_m && fm1_ms - t_m >= SMK_WHEEL_MS) { last_m = m; t_m = fm1_ms; midi_send(0xB0u | SMK_MIDI_CH, 1u, (uint32_t)m); }
 }
