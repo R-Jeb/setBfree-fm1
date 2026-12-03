@@ -11,7 +11,7 @@ through every update.
 - SMK-37: the mod wheel sent a stream of CC 1 values at rest and did not reach 0 or 127 on some units
   ([#70](https://github.com/R-Jeb/setBfree-fm1/issues/70)). Its reading is now smoothed with a little hysteresis, its
   travel is learned from the smoothed value only, and the last few counts at each end are held as the end. The same
-  reading switches the Leslie.
+  reading switches the Leslie. The report came from the first SMK-37 Pro running B3 ORGAN.
 
 ## [0.7.3] - 2026-11-30
 

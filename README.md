@@ -21,7 +21,7 @@ build.
 > **Status:** 0.7.2, tested on an FM-1 (0.4 on one with the older flash chip, Puya P25Q80, and on one with the newer one, UC25HQ80). What changed in each release: [CHANGELOG.md](CHANGELOG.md). Please report what sounds different from setBfree.
 
 > **Also for the M-Vave SMK-37 (Pro, Elite, MKE-P37), experimental:** the same organ on the 37-key keyboard, with its
-> pads as drawbars, its faders, wheels and knobs, MIDI out. Tested on an SMK-37 Elite by a user and in an emulator: see
+> pads as drawbars, its faders, wheels and knobs, MIDI out. Tested by users on an SMK-37 Elite and an SMK-37 Pro, and in an emulator: see
 > [README_SMK37.md](README_SMK37.md), and please report how it goes if you try it.
 
 ## What you get

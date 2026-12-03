@@ -1,11 +1,13 @@
 # B3 ORGAN on the M-Vave SMK-37 (experimental)
 
-> **Experimental, first tested on a real keyboard.** A player has run B3 ORGAN on an SMK-37 Elite
+> **Experimental, tested on the Elite and the Pro.** A player has run B3 ORGAN on an SMK-37 Elite
 > ([issue #57](https://github.com/R-Jeb/setBfree-fm1/issues/57)); what he found (the expression pedal's direction,
 > the swell's minimum) is fixed in 0.7.1; 0.7.2 lays the buttons and pads out for playing live, after
 > his ideas, and adds MIDI out and saving on the keyboard; he has played the new layout and confirmed MIDI out over USB and
-> the TRS jack. The Pro and MKE-P37 packages have run only in Joakim
-> Eriksson's [SMK-37 emulator](https://joakimeriksson.github.io/fm1-emu/smk37/). If you try one on your SMK-37,
+> the TRS jack. Another player runs it on a new SMK-37 Pro
+> ([issue #70](https://github.com/R-Jeb/setBfree-fm1/issues/70)); the mod wheel's noisy CC 1 he found is fixed in 0.7.4.
+> The MKE-P37 package has run only in Joakim Eriksson's [SMK-37 emulator](https://joakimeriksson.github.io/fm1-emu/smk37/).
+> If you try one on your SMK-37,
 > **please tell us how it went**: open a
 > [test report](https://github.com/R-Jeb/setBfree-fm1/issues/new?template=smk37-report.md), whether it works or not.
 > You install it at your own risk; read [Before you install](#before-you-install) first.
@@ -21,7 +23,7 @@ Each release has one package per model name. Install the one for the name printe
 
 | Keyboard | Package | Identity | Status |
 |---|---|---|---|
-| SMK-37 Pro (also Starrykey 37 Play) | `b3organ-X.Y-smk37.fwsc` | `SMK-37 Pro_953` | emulator only |
+| SMK-37 Pro (also Starrykey 37 Play) | `b3organ-X.Y-smk37.fwsc` | `SMK-37 Pro_953` | tested on the keyboard (issue #70) |
 | SMK-37 Elite | `b3organ-X.Y-smk37-elite.fwsc` | `SMK-37 Elite_953` | tested on the keyboard (issue #57) |
 | MKE-P37 | `b3organ-X.Y-smk37-mke.fwsc` | `MKE-P37_953` | built the same way, not run |
 
