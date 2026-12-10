@@ -199,12 +199,12 @@ function buildBars() {
     const place = (ev) => {
       const r = track.getBoundingClientRect(); e.h = r.height;
       const t = Math.max(0, Math.min(1, (ev.clientY - r.top - 12) / (r.height - 24)));
-      setDb(i, Math.round((1 - t) * 8));
+      setDb(i, Math.round(t * 8));
     };
     track.addEventListener("pointerdown", (ev) => { track.setPointerCapture(ev.pointerId); place(ev); });
     track.addEventListener("pointermove", (ev) => { if (track.hasPointerCapture(ev.pointerId)) place(ev); });
     track.addEventListener("keydown", (ev) => {
-      const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
+      const d = { ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1 }[ev.key];
       if (d) { setDb(i, get(i) + d); ev.preventDefault(); }
       if (ev.key === "Home") setDb(i, 0); if (ev.key === "End") setDb(i, 8);
     });
@@ -242,7 +242,7 @@ function render() {
   barEls.forEach((e, i) => {
     const v = get(i); if (v === e.v) return; e.v = v;
     e.h = e.track.getBoundingClientRect().height || e.h;
-    e.cap.style.top = (12 + (e.h - 24) * (1 - v / 8)) + "px"; e.val.textContent = v; e.track.setAttribute("aria-valuenow", v);
+    e.cap.style.top = (12 + (e.h - 24) * (v / 8)) + "px"; e.val.textContent = v; e.track.setAttribute("aria-valuenow", v);
   });
   const vt = get(9), vu = get(10), ls = get(15), od = get(16), dr = get(17), sw = get(18), pg = get(19);
   $("vib").querySelectorAll(".vk").forEach((b, i) => pressed(b, i === vt));
