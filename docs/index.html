@@ -110,7 +110,8 @@
   <a href="#screens"><span class="n">2</span>The screens</a>
   <a href="#controls"><span class="n">3</span>The controls (FM-1)</a>
   <a href="#controls-smk37"><span class="n">4</span>SMK-37 controls</a>
-  <a href="#more"><span class="n">5</span>More</a>
+  <a href="#midi"><span class="n">5</span>MIDI controllers</a>
+  <a href="#more"><span class="n">6</span>More</a>
 </div></nav>
 
 <main>
@@ -256,6 +257,47 @@
       </table>
     </div>
     <p class="small">A drawbar's fader works like a drawbar: up is in (0), down is out (8). A fader takes over only once it reaches the value it sets, so nothing jumps after a bank change or a preset.</p>
+  </div>
+</section>
+
+<section id="midi">
+  <div class="wrap">
+    <h2>MIDI controllers</h2>
+    <p class="sub">For an external MIDI controller, over USB or the TRS jack. Channel 1 plays the upper manual, 2 the lower one, 3 the pedal; other channels play the upper one. The numbers are setBfree's defaults; the drawbars follow the channel.</p>
+    <div class="card" style="padding:4px 8px; overflow-x:auto">
+      <table>
+        <tr><th>CC</th><th>Control</th><th>Values</th></tr>
+        <tr><td colspan="3"><b>Leslie, swell, vibrato</b></td></tr>
+        <tr><td>1</td><td>Leslie</td><td>0-42 slow, 43-85 stop, 86-127 fast</td></tr>
+        <tr><td>64</td><td>Leslie speed toggle (sustain pedal)</td><td>Each press past 63 switches between slow and fast</td></tr>
+        <tr><td>7, 11</td><td>Swell</td><td>0-127; closed still plays about 10 % (-20 dB), as on a B3 pedal</td></tr>
+        <tr><td>30</td><td>Vibrato / chorus, lower</td><td>64-127 on</td></tr>
+        <tr><td>31</td><td>Vibrato / chorus, upper</td><td>64-127 on</td></tr>
+        <tr><td>95</td><td>Vibrato routing</td><td>0-31 off, 32-63 lower, 64-95 upper, 96-127 both</td></tr>
+        <tr><td>92</td><td>Vibrato / chorus type</td><td>V1 at 0-22, C1 at 23-45, V2 at 46-68, C2 at 69-91, V3 at 92-114, C3 at 115-127</td></tr>
+        <tr><td colspan="3"><b>Overdrive and reverb</b></td></tr>
+        <tr><td>65</td><td>Overdrive on</td><td>64-127 on</td></tr>
+        <tr><td>93</td><td>Overdrive drive</td><td>0-20 (12 sounds like setBfree)</td></tr>
+        <tr><td>91</td><td>Reverb mix</td><td>0-127 (default 12)</td></tr>
+        <tr><td colspan="3"><b>Percussion</b></td></tr>
+        <tr><td>66, 80</td><td>Percussion on</td><td>64-127 on</td></tr>
+        <tr><td>81</td><td>Percussion soft</td><td>64-127 soft</td></tr>
+        <tr><td>82</td><td>Percussion fast decay</td><td>64-127 fast</td></tr>
+        <tr><td>83</td><td>Percussion harmonic</td><td>0-63 3rd, 64-127 2nd</td></tr>
+        <tr><td colspan="3"><b>Drawbars</b></td></tr>
+        <tr><td>70 to 78</td><td>Drawbars 16' (70), 5 1/3' (71), 8' (72), 4' (73), 2 2/3' (74), 2' (75), 1 3/5' (76), 1 1/3' (77), 1' (78)</td><td>127 pushed in (silent), 0 pulled out (8). On channel 3 only 70 (16') and 72 (8') play</td></tr>
+        <tr><td colspan="3"><b>Programs, notes and all off</b></td></tr>
+        <tr><td>Program change 0-109</td><td>setBfree's programs 1 to 110</td><td>Program change n selects program n+1</td></tr>
+        <tr><td>Program change 111-126</td><td>Your programs 112 to 127</td><td>Stored with SAVE on the FM-1 or in the editor</td></tr>
+        <tr><td>120, 123</td><td>All sound off, all notes off</td><td>Keys on the FM-1 are not affected</td></tr>
+        <tr><td colspan="3"><b>Settings by NRPN (CC 99 and 98 choose it, CC 6 sends it, CC 38 is the LSB of the 14-bit ones)</b></td></tr>
+        <tr><td>NRPN 1/0</td><td>Overdrive character</td><td>CC 6, 0-127 (16 at start)</td></tr>
+        <tr><td>NRPN 2/0 to 2/7</td><td>Leslie: 2/0 horn slow, 2/1 horn fast, 2/2 drum slow, 2/3 drum fast (in 0.1 rpm); 2/4 to 2/7 accelerations and decelerations (ms)</td><td>14 bit: CC 6 MSB, CC 38 LSB</td></tr>
+        <tr><td>NRPN 3/0</td><td>Tuning</td><td>In 0.1 Hz: 4400 = 440 Hz (4300 to 4500); 14 bit</td></tr>
+        <tr><td>NRPN 3/1</td><td>Key click</td><td>In 0.1 %: 500 = 0.5; 14 bit</td></tr>
+      </table>
+    </div>
+    <p class="small">Notes fold into C2 to C7 on the upper and lower manuals, and the pedal plays C1 to G3 (MIDI 24 to 55). An RPN (CC 101 / 100) in between makes the data entry go nowhere. The full list, with the SysEx of the editor, is in <a href="https://github.com/R-Jeb/setBfree-fm1/blob/main/README_ORGAN.md">README_ORGAN.md</a>.</p>
   </div>
 </section>
 
