@@ -92,6 +92,8 @@ static const uint8_t VIBMODE[6] = {1, 4, 2, 5, 3, 6};   /* knob position -> mode
 
 /* ---- the tone generator's tuning and key click (NRPN 3/0, 3/1, the web editor), 14 bits: 3/0 setBfree's osc.tuning in 0.1 Hz (4400:
  * A = 440 Hz; rounded to whole Hz, 4300..4500), 3/1 osc.attack.click.level in 0.1 % (500: 0.5, 0..1000). setBfree's values by default. */
+#define CT_END(k, d) (org_type ? CT_IDX[(k) * 9u + (d)] + 1u : CT_IDX[(k) * 9u + (d) + 1u])   /* organ type 1: the main wheel (the first entry) alone, no setBfree leakage: the models' harmonics are measured with their own leakage */
+#define CP_END(k, d) (org_type ? CP_IDX[(k) * 2u + (d)] + 1u : CP_IDX[(k) * 2u + (d) + 1u])
 static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "B3 60ies new" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
 #define ORG_TYPES 2u
 #define TON_NP 2u
@@ -410,7 +412,7 @@ static void app_audio(int32_t *out, uint32_t n)
             int32_t lvl = P.db[d];
             uint32_t e;
             if (!lvl || (d == 8u && P.perc)) continue;   /* percussion takes the 1' drawbar's place */
-            for (e = CT_IDX[k * 9u + d]; e < CT_IDX[k * 9u + d + 1u]; e++)   /* the main wheel, tapered, and the leakage */
+            for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)   /* the main wheel, tapered, and the leakage */
                 tu[CT_W[e]] += (lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12;
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)   /* the main wheel's 2nd and 3rd harmonic */
@@ -418,7 +420,7 @@ static void app_audio(int32_t *out, uint32_t n)
         }
         if (P.perc) {                           /* percussion: the 2nd or 3rd harmonic bus (as the 4' or 2 2/3' drawbar's: tapering, leakage), through setBfree's high-pass */
             uint32_t pd = P.perc3 ? 4u : 3u;
-            for (e = CT_IDX[k * 9u + pd]; e < CT_IDX[k * 9u + pd + 1u]; e++)
+            for (e = CT_IDX[k * 9u + pd]; e < CT_END(k, pd); e++)
             {
                 int32_t pl = (pa * (int32_t)CT_G[e]) >> 12;
                 wpt[CT_W[e]] += pl;
@@ -432,7 +434,7 @@ static void app_audio(int32_t *out, uint32_t n)
             int32_t lvl = P.dbl[d];
             uint32_t e;
             if (!lvl) continue;
-            for (e = CT_IDX[k * 9u + d]; e < CT_IDX[k * 9u + d + 1u]; e++)
+            for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)
                 tl[CT_W[e]] += (lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12;
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)
@@ -445,7 +447,7 @@ static void app_audio(int32_t *out, uint32_t n)
             int32_t lvl = P.dbp[d];
             uint32_t e;
             if (!lvl) continue;
-            for (e = CP_IDX[k * 2u + d]; e < CP_IDX[k * 2u + d + 1u]; e++)
+            for (e = CP_IDX[k * 2u + d]; e < CP_END(k, d); e++)
                 wtgt[CP_W[e]] += (lvl * 128 * (int32_t)CP_G[e] + 2048) >> 12;
             if (org_type)
                 for (e = CPX_IDX[k * 2u + d]; e < CPX_IDX[k * 2u + d + 1u]; e++)
