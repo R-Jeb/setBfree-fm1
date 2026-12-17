@@ -17,6 +17,17 @@ THR = 0.001
 # the S91 is lower than the SK1 at 260 Hz and up (the table takes the mean).
 H2 = [(32.7, -6.0), (65.4, -12.5), (130.8, -22.7), (261.6, -34.0), (523.3, -43.0), (1046.5, -52.0)]
 H3 = [(32.7, -22.0), (65.4, -26.0), (130.8, -41.7), (261.6, -46.0), (523.3, -52.0), (1046.5, -58.0)]
+# The level of a wheel by its frequency (dB, 0 at 262 Hz = the 8' of the middle C): setBfree's tone generator is flat where the Synchronus 91 / Hammond
+# SK1 recordings fall about 3 dB per octave from 400 Hz up (single drawbars on C2..C6, level matched on 262 Hz; the curve follows the '58 recapped,
+# the SK1 asks for about half of it, the '65 factory for a little more) and rise a little in the bass. The firmware applies it per wheel (TILT_Q).
+TILT = [(32.7, 2.0), (65.4, 3.5), (98.0, 2.0), (130.8, 1.5), (196.0, 0.0), (261.6, 0.0), (392.0, -2.0), (523.3, -3.5), (785.0, -4.0),
+        (1046.5, -4.5), (1570.0, -6.0), (2093.0, -6.5), (3140.0, -8.0), (4186.0, -11.0), (5233.0, -11.0), (6000.0, -12.0)]
+def interp(tab, f):
+    import math
+    if f <= tab[0][0]: return tab[0][1]
+    if f >= tab[-1][0]: return tab[-1][1]
+    for (f0, d0), (f1, d1) in zip(tab, tab[1:]):
+        if f <= f1: return d0 + (d1 - d0) * math.log2(f / f0) / math.log2(f1 / f0)
 def hdb(tab, f):
     import math
     if f <= tab[0][0]: return tab[0][1]
@@ -27,7 +38,8 @@ def wheel_hz(w): return 32.7 * 2 ** (w / 12.0)        # wheel 0..90 (0-based): w
 def harmonics(w, g):                                  # the extra (wheel, gain) of a main wheel w with gain g
     out = []
     for dh, tab in ((12, H2), (19, H3)):
-        gx = g * 10 ** (hdb(tab, wheel_hz(w)) / 20)
+        # the firmware multiplies every entry by the tilt of its wheel: the harmonic is given the tilt of the main wheel over its own
+        gx = g * 10 ** ((hdb(tab, wheel_hz(w)) + interp(TILT, wheel_hz(w)) - interp(TILT, wheel_hz(w + dh))) / 20)
         if w + dh < 91 and gx >= THR: out.append((w + dh, gx))
     return out
 rows = [l.split() for l in pathlib.Path("data/setbfree-contrib.txt").read_text().splitlines()[1:]]
@@ -67,6 +79,7 @@ out += arr("CT_G", "uint16_t", gs, 16)        # gain, Q12
 out += arr("CX_IDX", "uint16_t", xidx, 16)    # organ type 1: the 2nd and 3rd harmonic of the main wheel, the same index
 out += arr("CX_W", "uint8_t", xws, 24)
 out += arr("CX_G", "uint16_t", xgs, 16)
+out += arr("TILT_Q", "uint16_t", [round(4096 * 10 ** (interp(TILT, wheel_hz(w)) / 20)) for w in range(91)], 16)   # organ type 1: the gain of each wheel, Q12
 out += arr("CT_MAIN", "uint8_t", main, 27)    # the strongest wheel of (key, bus): percussion takes the 4' / 2 2/3' ones
 
 # pedals (data/setbfree-contrib-pedal.txt, made by tools/dump_contrib.c 2): 32 keys C1..G3, only the 16' and 8' drawbars (buses 0 and 2)

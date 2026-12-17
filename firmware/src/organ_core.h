@@ -92,6 +92,7 @@ static const uint8_t VIBMODE[6] = {1, 4, 2, 5, 3, 6};   /* knob position -> mode
  * A = 440 Hz; rounded to whole Hz, 4300..4500), 3/1 osc.attack.click.level in 0.1 % (500: 0.5, 0..1000). setBfree's values by default. */
 #define CT_END(k, d) (org_type ? CT_IDX[(k) * 9u + (d)] + 1u : CT_IDX[(k) * 9u + (d) + 1u])   /* organ type 1: the main wheel (the first entry) alone, no setBfree leakage: the models' harmonics are measured with their own leakage */
 #define CP_END(k, d) (org_type ? CP_IDX[(k) * 2u + (d)] + 1u : CP_IDX[(k) * 2u + (d) + 1u])
+#define TILTV(x, w) (org_type ? ((x) * (int32_t)TILT_Q[w]) >> 12 : (x))   /* organ type 1: the wheel's own level (Q12, tools/gen_contrib.py) */
 static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "B3 60ies new" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
 #define ORG_TYPES 2u
 #define TON_NP 2u
@@ -411,16 +412,16 @@ static void app_audio(int32_t *out, uint32_t n)
             uint32_t e;
             if (!lvl || (d == 8u && P.perc)) continue;   /* percussion takes the 1' drawbar's place */
             for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)   /* the main wheel, tapered, and the leakage */
-                tu[CT_W[e]] += (lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12;
+                tu[CT_W[e]] += TILTV((lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12, CT_W[e]);
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)   /* the main wheel's 2nd and 3rd harmonic */
-                    tu[CX_W[e]] += (lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12;
+                    tu[CX_W[e]] += TILTV((lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
         }
         if (P.perc) {                           /* percussion: the 2nd or 3rd harmonic bus (as the 4' or 2 2/3' drawbar's: tapering, leakage), through setBfree's high-pass */
             uint32_t pd = P.perc3 ? 4u : 3u;
             for (e = CT_IDX[k * 9u + pd]; e < CT_END(k, pd); e++)
             {
-                int32_t pl = (pa * (int32_t)CT_G[e]) >> 12;
+                int32_t pl = TILTV((pa * (int32_t)CT_G[e]) >> 12, CT_W[e]);
                 wpt[CT_W[e]] += pl;
                 wtgt[CT_W[e]] += (pl * (int32_t)PERC_HP[CT_W[e]]) >> 15;
             }
@@ -433,10 +434,10 @@ static void app_audio(int32_t *out, uint32_t n)
             uint32_t e;
             if (!lvl) continue;
             for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)
-                tl[CT_W[e]] += (lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12;
+                tl[CT_W[e]] += TILTV((lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12, CT_W[e]);
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)
-                    tl[CX_W[e]] += (lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12;
+                    tl[CX_W[e]] += TILTV((lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
         }
     }
     for (k = 0; k < 32u; k++) {                 /* the pedal: 16' and 8', straight to the swell bus */
@@ -446,10 +447,10 @@ static void app_audio(int32_t *out, uint32_t n)
             uint32_t e;
             if (!lvl) continue;
             for (e = CP_IDX[k * 2u + d]; e < CP_END(k, d); e++)
-                wtgt[CP_W[e]] += (lvl * 128 * (int32_t)CP_G[e] + 2048) >> 12;
+                wtgt[CP_W[e]] += TILTV((lvl * 128 * (int32_t)CP_G[e] + 2048) >> 12, CP_W[e]);
             if (org_type)
                 for (e = CPX_IDX[k * 2u + d]; e < CPX_IDX[k * 2u + d + 1u]; e++)
-                    wtgt[CPX_W[e]] += (lvl * 128 * (int32_t)CPX_G[e] + 2048) >> 12;
+                    wtgt[CPX_W[e]] += TILTV((lvl * 128 * (int32_t)CPX_G[e] + 2048) >> 12, CPX_W[e]);
         }
     }
     if (nku && P.perc) perc_env = (perc_env * (P.fast ? DEC_FAST : DEC_SLOW)) >> 15;
