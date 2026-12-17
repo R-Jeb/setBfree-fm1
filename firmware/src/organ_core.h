@@ -90,6 +90,8 @@ static const uint8_t VIBMODE[6] = {1, 4, 2, 5, 3, 6};   /* knob position -> mode
 
 /* ---- the tone generator's tuning and key click (NRPN 3/0, 3/1, the web editor), 14 bits: 3/0 setBfree's osc.tuning in 0.1 Hz (4400:
  * A = 440 Hz; rounded to whole Hz, 4300..4500), 3/1 osc.attack.click.level in 0.1 % (500: 0.5, 0..1000). setBfree's values by default. */
+static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "B3 60ies new" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
+#define ORG_TYPES 2u
 #define TON_NP 2u
 static const uint16_t TON_DEF[TON_NP] = {4400, 500};
 static uint16_t ton_p[TON_NP] = {4400, 500};
@@ -408,6 +410,9 @@ static void app_audio(int32_t *out, uint32_t n)
             if (!lvl || (d == 8u && P.perc)) continue;   /* percussion takes the 1' drawbar's place */
             for (e = CT_IDX[k * 9u + d]; e < CT_IDX[k * 9u + d + 1u]; e++)   /* the main wheel, tapered, and the leakage */
                 tu[CT_W[e]] += (lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12;
+            if (org_type)
+                for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)   /* the main wheel's 2nd and 3rd harmonic */
+                    tu[CX_W[e]] += (lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12;
         }
         if (P.perc) {                           /* percussion: the 2nd or 3rd harmonic bus (as the 4' or 2 2/3' drawbar's: tapering, leakage), through setBfree's high-pass */
             uint32_t pd = P.perc3 ? 4u : 3u;
@@ -427,6 +432,9 @@ static void app_audio(int32_t *out, uint32_t n)
             if (!lvl) continue;
             for (e = CT_IDX[k * 9u + d]; e < CT_IDX[k * 9u + d + 1u]; e++)
                 tl[CT_W[e]] += (lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12;
+            if (org_type)
+                for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)
+                    tl[CX_W[e]] += (lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12;
         }
     }
     for (k = 0; k < 32u; k++) {                 /* the pedal: 16' and 8', straight to the swell bus */
@@ -437,6 +445,9 @@ static void app_audio(int32_t *out, uint32_t n)
             if (!lvl) continue;
             for (e = CP_IDX[k * 2u + d]; e < CP_IDX[k * 2u + d + 1u]; e++)
                 wtgt[CP_W[e]] += (lvl * 128 * (int32_t)CP_G[e] + 2048) >> 12;
+            if (org_type)
+                for (e = CPX_IDX[k * 2u + d]; e < CPX_IDX[k * 2u + d + 1u]; e++)
+                    wtgt[CPX_W[e]] += (lvl * 128 * (int32_t)CPX_G[e] + 2048) >> 12;
         }
     }
     if (nku && P.perc) perc_env = (perc_env * (P.fast ? DEC_FAST : DEC_SLOW)) >> 15;
@@ -703,6 +714,7 @@ static void organ_cc_ch(uint32_t ch, uint32_t cc, uint32_t v)   /* ch 0..15: the
     case 38:                                                            /* data entry LSB: the 14-bit ones, MSB << 7 | LSB */
         if (nrpn >= (2u << 7) && nrpn < (2u << 7) + LES_NP) les_set(nrpn - (2u << 7), nrpn_msb << 7 | v);   /* 2/0..7: the Leslie */
         if (nrpn >= (3u << 7) && nrpn < (3u << 7) + TON_NP) ton_set(nrpn - (3u << 7), nrpn_msb << 7 | v);   /* 3/0..1: tuning, key click */
+        if (nrpn == (3u << 7) + 2u && nrpn_msb * 128u + v < ORG_TYPES) org_type = (uint8_t)(nrpn_msb * 128u + v);   /* 3/2: the organ type */
         break;
     case 120: case 123: mk_lo = mk_hi = ml_lo = ml_hi = mp_k = 0; break;   /* all sound / notes off (MIDI's notes; the panel's stay) */
     default: break;

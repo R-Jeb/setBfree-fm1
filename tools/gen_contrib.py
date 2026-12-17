@@ -10,16 +10,40 @@ THR (-60 dB, a level of 1 in the engine) are left out. Gains are Q12 (4096 = 1.0
 import pathlib, collections
 
 THR = 0.001
+
+# "B3 60ies new": the tonewheels are not pure sines. The 2nd and 3rd harmonic of a wheel (the wheels one octave and one octave plus a fifth up) are
+# added to the main wheel's entries. Levels from the recordings of a Synchronus 91 ('58 recapped, '65 factory) and a Hammond SK1 (B1 type, B3 set),
+# single drawbars on C2..C5, dB below the fundamental by the wheel's frequency (Hz): the models agree within about 1 dB on the 2nd, on the 3rd
+# the S91 is lower than the SK1 at 260 Hz and up (the table takes the mean).
+H2 = [(32.7, -6.0), (65.4, -12.5), (130.8, -22.7), (261.6, -34.0), (523.3, -43.0), (1046.5, -52.0)]
+H3 = [(32.7, -22.0), (65.4, -26.0), (130.8, -41.7), (261.6, -46.0), (523.3, -52.0), (1046.5, -58.0)]
+def hdb(tab, f):
+    import math
+    if f <= tab[0][0]: return tab[0][1]
+    for (f0, d0), (f1, d1) in zip(tab, tab[1:]):
+        if f <= f1: return d0 + (d1 - d0) * math.log2(f / f0) / math.log2(f1 / f0)
+    return tab[-1][1] + (tab[-1][1] - tab[-2][1]) * math.log2(f / tab[-1][0]) / math.log2(tab[-1][0] / tab[-2][0])
+def wheel_hz(w): return 32.7 * 2 ** (w / 12.0)        # wheel 0..90 (0-based): wheel 12 is C at 65.4 Hz, the 8' of the lowest key
+def harmonics(w, g):                                  # the extra (wheel, gain) of a main wheel w with gain g
+    out = []
+    for dh, tab in ((12, H2), (19, H3)):
+        gx = g * 10 ** (hdb(tab, wheel_hz(w)) / 20)
+        if w + dh < 91 and gx >= THR: out.append((w + dh, gx))
+    return out
 rows = [l.split() for l in pathlib.Path("data/setbfree-contrib.txt").read_text().splitlines()[1:]]
 by = collections.defaultdict(list)
 for k, b, w, g in rows:
     by[(int(k), int(b))].append((int(w) - 1, float(g)))
 
 idx, ws, gs, main = [], [], [], []
+xidx, xws, xgs = [], [], []
 for k in range(61):
     for b in range(9):
         lst = sorted(by[(k, b)], key=lambda e: -e[1])
         main.append(lst[0][0])
+        xidx.append(len(xws))
+        for w, g in harmonics(*lst[0]):
+            xws.append(w); xgs.append(round(g * 4096))
         idx.append(len(ws))
         for w, g in lst:
             if g >= THR:
@@ -27,6 +51,7 @@ for k in range(61):
                 ws.append(w)
                 gs.append(round(g * 4096))
 idx.append(len(ws))
+xidx.append(len(xws))
 assert max(gs) < 65536 and len(ws) < 65536
 
 def arr(name, ctype, vals, per):
@@ -39,6 +64,9 @@ out = ["/* SPDX-License-Identifier: GPL-2.0-or-later */",
 out += arr("CT_IDX", "uint16_t", idx, 16)     # entries of (key k, bus b): CT_IDX[k * 9 + b] .. CT_IDX[k * 9 + b + 1]
 out += arr("CT_W", "uint8_t", ws, 24)         # wheel 0..90
 out += arr("CT_G", "uint16_t", gs, 16)        # gain, Q12
+out += arr("CX_IDX", "uint16_t", xidx, 16)    # organ type 1: the 2nd and 3rd harmonic of the main wheel, the same index
+out += arr("CX_W", "uint8_t", xws, 24)
+out += arr("CX_G", "uint16_t", xgs, 16)
 out += arr("CT_MAIN", "uint8_t", main, 27)    # the strongest wheel of (key, bus): percussion takes the 4' / 2 2/3' ones
 
 # pedals (data/setbfree-contrib-pedal.txt, made by tools/dump_contrib.c 2): 32 keys C1..G3, only the 16' and 8' drawbars (buses 0 and 2)
@@ -47,19 +75,27 @@ pby = collections.defaultdict(list)
 for k, b, w, g in prow:
     pby[(int(k), int(b))].append((int(w) - 1, float(g)))
 pidx, pws, pgs = [], [], []
+pxidx, pxws, pxgs = [], [], []
 for k in range(32):
     for b in (0, 2):
         lst = sorted(pby[(k, b)], key=lambda e: -e[1])
         pidx.append(len(pws))
+        pxidx.append(len(pxws))
+        for w, g in harmonics(*lst[0]):
+            pxws.append(w); pxgs.append(round(g * 4096))
         for w, g in lst:
             if g >= THR:
                 assert 0 <= w < 91
                 pws.append(w)
                 pgs.append(round(g * 4096))
 pidx.append(len(pws))
+pxidx.append(len(pxws))
 out += arr("CP_IDX", "uint16_t", pidx, 16)    # the pedal's entries of (key k, drawbar 0 = 16' / 1 = 8'): CP_IDX[k * 2 + d]
 out += arr("CP_W", "uint8_t", pws, 24)
 out += arr("CP_G", "uint16_t", pgs, 16)
-print("pedals: %d entries" % len(pws))
+out += arr("CPX_IDX", "uint16_t", pxidx, 16)
+out += arr("CPX_W", "uint8_t", pxws, 24)
+out += arr("CPX_G", "uint16_t", pxgs, 16)
+print("pedals: %d entries, harmonics %d; manuals: harmonics %d" % (len(pws), len(pxws), len(xws)))
 pathlib.Path("firmware/src/organ_contrib.h").write_text("\n".join(out))
 print("%d entries (%.1f per key and bus), %d bytes" % (len(ws), len(ws) / 549, len(ws) * 3 + len(idx) * 2 + 549))
