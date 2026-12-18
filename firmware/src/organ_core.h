@@ -465,7 +465,8 @@ static void app_audio(int32_t *out, uint32_t n)
     organ_split(n, &act, &vany);
     vm = vany ? VIBMODE[P.vtype % 6u] : 0u;
     {
-        int32_t kt = (int32_t)KEY_COMP[nk > 61u ? 61u : nk] << 4;       /* key compression glides over the block */
+        int32_t kc = KEY_COMP[nk > 61u ? 61u : nk];
+        int32_t kt = (org_type ? kc + (((4096 - kc) * 3) >> 2) : kc) << 4;   /* key compression glides over the block; organ type 1: a quarter of setBfree's (SK1 and S91 add chords almost without it) */
         kd = ((kt - kcl) * (int32_t)(65536u / n)) >> 16;
     }
     for (i = 0; i < n; i++) {
