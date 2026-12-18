@@ -96,6 +96,9 @@ static uint16_t leak_q = 128;                    /* the leakage (crosstalk) of t
 #define LKG(g, e, e0) ((e) == (e0) || leak_q == 128u ? (int32_t)(g) : ((int32_t)(g) * (int32_t)leak_q) >> 7)
 #define TILTV(x, w) (org_type ? ((x) * (int32_t)TILT_Q[w]) >> 12 : (x))   /* organ type 1: the wheel's own level (Q12, tools/gen_contrib.py) */
 static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "B3 60ies new" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
+/* drawbar law: setBfree's is linear (4 = -6 dB); the organ type 1 steps by 3 dB as a Hammond's (4 = -12 dB, as SK1 and Synchronus 91 measured). 16 = a linear step, so 8 = 128 */
+static const int16_t DBT[9] = {0, 11, 16, 23, 32, 45, 64, 91, 128};
+#define DBV(x) (org_type ? (int32_t)DBT[x] : (int32_t)(x) * 16)
 #define ORG_TYPES 2u
 #define TON_NP 2u
 static const uint16_t TON_DEF[TON_NP] = {4400, 500};
@@ -410,14 +413,14 @@ static void app_audio(int32_t *out, uint32_t n)
     for (k = 0; k < NK; k++) {
         if (k < 32u ? !(lo >> k & 1u) : !(hi >> (k - 32u) & 1u)) continue;
         for (d = 0; d < NB; d++) {
-            int32_t lvl = P.db[d];
+            int32_t lvl = DBV(P.db[d]);
             uint32_t e;
             if (!lvl || (d == 8u && P.perc)) continue;   /* percussion takes the 1' drawbar's place */
             for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)   /* the main wheel, tapered, and the leakage */
-                tu[CT_W[e]] += TILTV((lvl * 128 * LKG(CT_G[e], e, CT_IDX[k * 9u + d]) + 2048) >> 12, CT_W[e]);
+                tu[CT_W[e]] += TILTV((lvl * 8 * LKG(CT_G[e], e, CT_IDX[k * 9u + d]) + 2048) >> 12, CT_W[e]);
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)   /* the main wheel's 2nd and 3rd harmonic */
-                    tu[CX_W[e]] += TILTV((lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
+                    tu[CX_W[e]] += TILTV((lvl * 8 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
         }
         if (P.perc) {                           /* percussion: the 2nd or 3rd harmonic bus (as the 4' or 2 2/3' drawbar's: tapering, leakage), through setBfree's high-pass */
             uint32_t pd = P.perc3 ? 4u : 3u;
@@ -432,27 +435,27 @@ static void app_audio(int32_t *out, uint32_t n)
     for (k = 0; k < NK; k++) {
         if (k < 32u ? !(llo >> k & 1u) : !(lhi >> (k - 32u) & 1u)) continue;
         for (d = 0; d < NB; d++) {              /* the lower manual: the same wiring and tapering, its own drawbars, no percussion */
-            int32_t lvl = P.dbl[d];
+            int32_t lvl = DBV(P.dbl[d]);
             uint32_t e;
             if (!lvl) continue;
             for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)
-                tl[CT_W[e]] += TILTV((lvl * 128 * LKG(CT_G[e], e, CT_IDX[k * 9u + d]) + 2048) >> 12, CT_W[e]);
+                tl[CT_W[e]] += TILTV((lvl * 8 * LKG(CT_G[e], e, CT_IDX[k * 9u + d]) + 2048) >> 12, CT_W[e]);
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)
-                    tl[CX_W[e]] += TILTV((lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
+                    tl[CX_W[e]] += TILTV((lvl * 8 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
         }
     }
     for (k = 0; k < 32u; k++) {                 /* the pedal: 16' and 8', straight to the swell bus */
         if (!(pk >> k & 1u)) continue;
         for (d = 0; d < 2u; d++) {
-            int32_t lvl = P.dbp[d];
+            int32_t lvl = DBV(P.dbp[d]);
             uint32_t e;
             if (!lvl) continue;
             for (e = CP_IDX[k * 2u + d]; e < CP_END(k, d); e++)
-                wtgt[CP_W[e]] += TILTV((lvl * 128 * LKG(CP_G[e], e, CP_IDX[k * 2u + d]) + 2048) >> 12, CP_W[e]);
+                wtgt[CP_W[e]] += TILTV((lvl * 8 * LKG(CP_G[e], e, CP_IDX[k * 2u + d]) + 2048) >> 12, CP_W[e]);
             if (org_type)
                 for (e = CPX_IDX[k * 2u + d]; e < CPX_IDX[k * 2u + d + 1u]; e++)
-                    wtgt[CPX_W[e]] += TILTV((lvl * 128 * (int32_t)CPX_G[e] + 2048) >> 12, CPX_W[e]);
+                    wtgt[CPX_W[e]] += TILTV((lvl * 8 * (int32_t)CPX_G[e] + 2048) >> 12, CPX_W[e]);
         }
     }
     if (nku && P.perc) perc_env = (perc_env * (P.fast ? DEC_FAST : DEC_SLOW)) >> 15;
