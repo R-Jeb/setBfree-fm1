@@ -18,10 +18,10 @@ THR = 0.001
 H2 = [(32.7, -6.0), (65.4, -12.5), (130.8, -22.7), (261.6, -34.0), (523.3, -43.0), (1046.5, -52.0)]
 H3 = [(32.7, -22.0), (65.4, -26.0), (130.8, -41.7), (261.6, -46.0), (523.3, -52.0), (1046.5, -58.0)]
 # The level of a wheel by its frequency (dB, 0 at 262 Hz = the 8' of the middle C): setBfree's tone generator is flat where the Synchronus 91 / Hammond
-# SK1 recordings fall about 3 dB per octave from 400 Hz up (single drawbars on C2..C6, level matched on 262 Hz; the curve lies between the SK1 (about half of the
-# S91's fall) and the S91 '58 recapped; the recording with the first version of this table was 2 to 3 dB too dark at 2..4 kHz) and rise a little in the bass. The firmware applies it per wheel (TILT_Q).
-TILT = [(32.7, 2.0), (65.4, 3.5), (98.0, 2.0), (130.8, 1.5), (196.0, 0.0), (261.6, 0.0), (392.0, -2.0), (523.3, -2.5), (785.0, -3.0),
-        (1046.5, -3.5), (1570.0, -4.5), (2093.0, -4.5), (3140.0, -6.0), (4186.0, -8.5), (5233.0, -9.0), (6000.0, -10.0)]
+# SK1 recordings fall about 3 dB per octave from 400 Hz up (single drawbars on C2..C6, level matched on 262 Hz; the curve follows the '58 recapped,
+# the SK1 asks for about half of it, the '65 factory for a little more) and rise a little in the bass. The firmware applies it per wheel (TILT_Q).
+TILT = [(32.7, 2.0), (65.4, 3.5), (98.0, 2.0), (130.8, 1.5), (196.0, 0.0), (261.6, 0.0), (392.0, -2.0), (523.3, -3.5), (785.0, -4.0),
+        (1046.5, -4.5), (1570.0, -6.0), (2093.0, -6.5), (3140.0, -8.0), (4186.0, -11.0), (5233.0, -11.0), (6000.0, -12.0)]
 def interp(tab, f):
     import math
     if f <= tab[0][0]: return tab[0][1]

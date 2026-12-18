@@ -92,8 +92,10 @@ static const uint8_t VIBMODE[6] = {1, 4, 2, 5, 3, 6};   /* knob position -> mode
 
 /* ---- the tone generator's tuning and key click (NRPN 3/0, 3/1, the web editor), 14 bits: 3/0 setBfree's osc.tuning in 0.1 Hz (4400:
  * A = 440 Hz; rounded to whole Hz, 4300..4500), 3/1 osc.attack.click.level in 0.1 % (500: 0.5, 0..1000). setBfree's values by default. */
-#define CT_END(k, d) (org_type ? CT_IDX[(k) * 9u + (d)] + 1u : CT_IDX[(k) * 9u + (d) + 1u])   /* organ type 1: the main wheel (the first entry) alone, no setBfree leakage: the models' harmonics are measured with their own leakage */
-#define CP_END(k, d) (org_type ? CP_IDX[(k) * 2u + (d)] + 1u : CP_IDX[(k) * 2u + (d) + 1u])
+static uint16_t leak_q = 128;                    /* the leakage (crosstalk) of the tone generator, Q7: 128 = setBfree's 100 %, 0 = the main wheel alone, up to 256 = 200 % */
+#define CT_END(k, d) (leak_q ? CT_IDX[(k) * 9u + (d) + 1u] : CT_IDX[(k) * 9u + (d)] + 1u)   /* the first entry of a bus is its main wheel, the others the leakage */
+#define CP_END(k, d) (leak_q ? CP_IDX[(k) * 2u + (d) + 1u] : CP_IDX[(k) * 2u + (d)] + 1u)
+#define LKG(g, e, e0) ((e) == (e0) || leak_q == 128u ? (int32_t)(g) : ((int32_t)(g) * (int32_t)leak_q) >> 7)
 #define TILTV(x, w) (org_type ? ((x) * (int32_t)TILT_Q[w]) >> 12 : (x))   /* organ type 1: the wheel's own level (Q12, tools/gen_contrib.py) */
 static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "B3 60ies new" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
 #define ORG_TYPES 2u
@@ -414,7 +416,7 @@ static void app_audio(int32_t *out, uint32_t n)
             uint32_t e;
             if (!lvl || (d == 8u && P.perc)) continue;   /* percussion takes the 1' drawbar's place */
             for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)   /* the main wheel, tapered, and the leakage */
-                tu[CT_W[e]] += TILTV((lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12, CT_W[e]);
+                tu[CT_W[e]] += TILTV((lvl * 128 * LKG(CT_G[e], e, CT_IDX[k * 9u + d]) + 2048) >> 12, CT_W[e]);
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)   /* the main wheel's 2nd and 3rd harmonic */
                     tu[CX_W[e]] += TILTV((lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
@@ -423,7 +425,7 @@ static void app_audio(int32_t *out, uint32_t n)
             uint32_t pd = P.perc3 ? 4u : 3u;
             for (e = CT_IDX[k * 9u + pd]; e < CT_END(k, pd); e++)
             {
-                int32_t pl = TILTV((pa * (int32_t)CT_G[e]) >> 12, CT_W[e]);
+                int32_t pl = TILTV((pa * LKG(CT_G[e], e, CT_IDX[k * 9u + pd])) >> 12, CT_W[e]);
                 wpt[CT_W[e]] += pl;
                 wtgt[CT_W[e]] += (pl * (int32_t)PERC_HP[CT_W[e]]) >> 15;
             }
@@ -436,7 +438,7 @@ static void app_audio(int32_t *out, uint32_t n)
             uint32_t e;
             if (!lvl) continue;
             for (e = CT_IDX[k * 9u + d]; e < CT_END(k, d); e++)
-                tl[CT_W[e]] += TILTV((lvl * 128 * (int32_t)CT_G[e] + 2048) >> 12, CT_W[e]);
+                tl[CT_W[e]] += TILTV((lvl * 128 * LKG(CT_G[e], e, CT_IDX[k * 9u + d]) + 2048) >> 12, CT_W[e]);
             if (org_type)
                 for (e = CX_IDX[k * 9u + d]; e < CX_IDX[k * 9u + d + 1u]; e++)
                     tl[CX_W[e]] += TILTV((lvl * 128 * (int32_t)CX_G[e] + 2048) >> 12, CX_W[e]);
@@ -449,7 +451,7 @@ static void app_audio(int32_t *out, uint32_t n)
             uint32_t e;
             if (!lvl) continue;
             for (e = CP_IDX[k * 2u + d]; e < CP_END(k, d); e++)
-                wtgt[CP_W[e]] += TILTV((lvl * 128 * (int32_t)CP_G[e] + 2048) >> 12, CP_W[e]);
+                wtgt[CP_W[e]] += TILTV((lvl * 128 * LKG(CP_G[e], e, CP_IDX[k * 2u + d]) + 2048) >> 12, CP_W[e]);
             if (org_type)
                 for (e = CPX_IDX[k * 2u + d]; e < CPX_IDX[k * 2u + d + 1u]; e++)
                     wtgt[CPX_W[e]] += TILTV((lvl * 128 * (int32_t)CPX_G[e] + 2048) >> 12, CPX_W[e]);
@@ -721,6 +723,7 @@ static void organ_cc_ch(uint32_t ch, uint32_t cc, uint32_t v)   /* ch 0..15: the
         if (nrpn >= (2u << 7) && nrpn < (2u << 7) + LES_NP) les_set(nrpn - (2u << 7), nrpn_msb << 7 | v);   /* 2/0..7: the Leslie */
         if (nrpn >= (3u << 7) && nrpn < (3u << 7) + TON_NP) ton_set(nrpn - (3u << 7), nrpn_msb << 7 | v);   /* 3/0..1: tuning, key click */
         if (nrpn == (3u << 7) + 2u && nrpn_msb * 128u + v < ORG_TYPES) org_type = (uint8_t)(nrpn_msb * 128u + v);   /* 3/2: the organ type */
+        if (nrpn == (3u << 7) + 3u && nrpn_msb * 128u + v <= 200u) leak_q = (uint16_t)(((nrpn_msb * 128u + v) * 41u + 16u) >> 5);   /* 3/3: the leakage in % (0..200) */
         break;
     case 120: case 123: mk_lo = mk_hi = ml_lo = ml_hi = mp_k = 0; break;   /* all sound / notes off (MIDI's notes; the panel's stay) */
     default: break;
