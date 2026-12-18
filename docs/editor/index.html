@@ -215,7 +215,9 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
           <div class="row" style="margin-top:10px"><button id="clkdef">setBfree's value</button></div>
           <p class="note" style="margin-top:10px">setBfree's <code>osc.attack.click.level</code>: how deep the short burst goes when a key closes (0 to 100 %, setBfree's 0.5 = 50 %). NRPN 3/1 with 14 bits (CC 6 and CC 38: 0.1 %), firmware 0.5. Kept with the settings.</p>
           <div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><span class="lbl">Organ type</span><div class="seg" id="otype"></div></div>
+          <div class="row" style="margin-top:12px"><span class="lbl">Leakage</span><input type="range" id="leak" min="0" max="200" step="5" style="flex:1"><span id="leakv" style="min-width:52px;text-align:right"></span></div>
           <p class="note" style="margin-top:10px"><b>Default</b> is setBfree's own tone generator: pure sine wheels with setBfree's leakage. <b>B3 60ies new</b> adds the 2nd and 3rd harmonic that real tonewheels have (2nd: −12.5 dB at 65 Hz, −23 dB at 131 Hz, −34 dB at 262 Hz, −43 dB at 523 Hz, measured on a Synchronus 91 and a Hammond SK1) and leaves out setBfree's leakage. NRPN 3/2 (value 0 or 1) or SysEx 08. Kept with the settings.</p>
+          <p class="note" style="margin-top:10px"><b>Leakage</b> (crosstalk between the wheels, 0 to 200 %): 100 % is setBfree's own, its compartment, terminal strip and wiring crosstalk together as they are compiled into the tables. 0 % leaves the main wheel alone. Choosing an organ type sets it, <b>Default</b> 100 % and <b>B3 60ies new</b> 0 % (that type's measured harmonics already contain a real organ's leakage; a little more makes chords duller, as on the SK1 and the Synchronus 91). NRPN 3/3 (value in %, 0..200) or SysEx 08 type leakage/2. Kept with the settings.</p>
         </div>
       </div>
       <div class="card">
@@ -291,6 +293,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
   if (!S.lesp) S.lesp = [403, 4234, 360, 3573, 161, 321, 4127, 1371];
   if (!S.tonp) S.tonp = [4400, 500];
   if (S.otype !== 1) S.otype = 0;                  /* the organ type: 0 Default, 1 B3 60ies new */
+  if (typeof S.leak !== "number" || S.leak < 0 || S.leak > 200) S.leak = S.otype ? 0 : 100;   /* the leakage in %: setBfree's own = 100 */
   if (!S.eqp || S.eqp.length !== 6) S.eqp = [18, 80, 18, 800, 18, 6000];
   S.tonp[0] = Math.max(4300, Math.min(4500, Math.round(S.tonp[0] / 10) * 10));   /* whole Hz, 430..450 */
   function save() { try { localStorage.setItem("b3editor", JSON.stringify(S)); } catch (e) {} }
@@ -335,7 +338,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
     var c = S.ch[0];
     cc(c, 92, VTCC[S.vtype]); bin(c, 31, S.vup); bin(c, 30, S.vlo);
     bin(c, 80, S.perc); cc(c, 83, S.third ? 0 : 127); bin(c, 82, S.fast); bin(c, 81, S.soft);
-    cc(c, 11, S.swell); bin(c, 65, S.od); cc(c, 93, dig(S.drv)); nrpn(c, 1, 0, S.chr); S.lesp.forEach(function (v, i) { nrpn14(c, 2, i, v); }); S.tonp.forEach(function (v, i) { nrpn14(c, 3, i, v); }); nrpn14(c, 3, 2, S.otype); eqSend(); cc(c, 1, [20, 64, 110][S.les === 0 ? 1 : S.les === 1 ? 0 : 2]); cc(c, 91, S.rev);
+    cc(c, 11, S.swell); bin(c, 65, S.od); cc(c, 93, dig(S.drv)); nrpn(c, 1, 0, S.chr); S.lesp.forEach(function (v, i) { nrpn14(c, 2, i, v); }); S.tonp.forEach(function (v, i) { nrpn14(c, 3, i, v); }); nrpn14(c, 3, 2, S.otype); nrpn14(c, 3, 3, S.leak); eqSend(); cc(c, 1, [20, 64, 110][S.les === 0 ? 1 : S.les === 1 ? 0 : 2]); cc(c, 91, S.rev);
   }
   /* the FM-1 calls itself "Felucca" on USB (the platform's name: the installer and the Firmware Hub look for it); here it is the organ */
   function shown(name) { return /felucca/i.test(name) ? "B3 ORGAN" : name; }
@@ -433,7 +436,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
       buildManuals(); save(); paint();
       if (bk) { bk.firmware = v; bk.state = true; if (bk.got === 16) bkDone(); }
     } else if (cmd === 0x48 && b.length >= 1) {
-      S.otype = b[0] === 1 ? 1 : 0; save(); paint();
+      S.otype = b[0] === 1 ? 1 : 0; if (b.length >= 2 && b[1] <= 100) S.leak = b[1] * 2; save(); paint();
     } else if (cmd === 0x47 && b.length >= 1) {
       $("eqmsg").textContent = b[0] ? "The FM-1 refused the equalizer (out of range)." : "";
     } else if (cmd === 0x42 && b.length >= 14) {
@@ -468,6 +471,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
     });
     box._get = get;
   }
+  function paintLeak() { var e = $("leak"), v = $("leakv"); if (e) { e.value = S.leak; v.textContent = S.leak + " %"; } }
   function paintSeg(id) { var box = $(id), g = box._get(); Array.prototype.forEach.call(box.children, function (b, i) { b.setAttribute("aria-pressed", String(i === g)); }); }
 
   function drawbars(m, n, label, arr) {
@@ -569,7 +573,9 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
     seg("decay", ["Slow", "Fast"], function () { return S.fast; }, function (i) { S.fast = i; bin(S.ch[0], 82, i); });
     seg("vol", ["Normal", "Soft"], function () { return S.soft; }, function (i) { S.soft = i; bin(S.ch[0], 81, i); });
     seg("od", ["Off", "On"], function () { return S.od; }, function (i) { S.od = i; bin(S.ch[0], 65, i); });
-    seg("otype", ["Default", "B3 60ies new"], function () { return S.otype; }, function (i) { S.otype = i; nrpn14(S.ch[0], 3, 2, i); });
+    seg("otype", ["Default", "B3 60ies new"], function () { return S.otype; }, function (i) { S.otype = i; nrpn14(S.ch[0], 3, 2, i); S.leak = i ? 0 : 100; nrpn14(S.ch[0], 3, 3, S.leak); paintLeak(); save(); });
+    $("leak").addEventListener("input", function () { S.leak = +this.value; $("leakv").textContent = S.leak + " %"; });
+    $("leak").addEventListener("change", function () { S.leak = +this.value; nrpn14(S.ch[0], 3, 3, S.leak); save(); });
     seg("tonx", ["Off", "On"], function () { return tonExt; }, function (i) { tonExt = i; $("tonxbox").hidden = !i; });
     seg("lesx", ["Off", "On"], function () { return lesExt; }, function (i) { lesExt = i; $("lesxbox").hidden = !i; });   /* shown only when switched on, off at every start */
     seg("les", ["Stop", "Slow", "Fast"], function () { return S.les; }, function (i) { S.les = i; cc(S.ch[0], 1, [64, 20, 110][i]); });
@@ -601,7 +607,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
   };
   function bkDone() {
     var o = { type: bk.type, format: bk.format, date: bk.date, firmware: bk.firmware, programs: bk.programs,
-      settings: { character: S.chr, leslie: S.lesp.slice(), tuning: S.tonp[0], keyclick: S.tonp[1], eq: S.eqp.slice(), organType: S.otype } };
+      settings: { character: S.chr, leslie: S.lesp.slice(), tuning: S.tonp[0], keyclick: S.tonp[1], eq: S.eqp.slice(), organType: S.otype, leakage: S.leak } };
     var blob = new Blob([JSON.stringify(o, null, 1)], { type: "application/json" }), a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "b3organ-backup-" + o.date + ".json"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
@@ -649,8 +655,8 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
       if (p) ask([0x06, n].concat(p.data), "restore program " + n + " '" + p.name + "'", done, 6000, failed);
       else ask([0x04, n], "delete program " + n, done, 6000, failed);
     })(n);
-    S.chr = o.settings.character; S.lesp = o.settings.leslie.slice(); S.tonp = [o.settings.tuning, o.settings.keyclick]; S.otype = o.settings.organType === 1 ? 1 : 0;
-    nrpn(c, 1, 0, S.chr); S.lesp.forEach(function (v, i) { nrpn14(c, 2, i, v); }); S.tonp.forEach(function (v, i) { nrpn14(c, 3, i, v); }); nrpn14(c, 3, 2, S.otype);
+    S.chr = o.settings.character; S.lesp = o.settings.leslie.slice(); S.tonp = [o.settings.tuning, o.settings.keyclick]; S.otype = o.settings.organType === 1 ? 1 : 0; S.leak = typeof o.settings.leakage === "number" && o.settings.leakage >= 0 && o.settings.leakage <= 200 ? o.settings.leakage : (S.otype ? 0 : 100);
+    nrpn(c, 1, 0, S.chr); S.lesp.forEach(function (v, i) { nrpn14(c, 2, i, v); }); S.tonp.forEach(function (v, i) { nrpn14(c, 3, i, v); }); nrpn14(c, 3, 2, S.otype); nrpn14(c, 3, 3, S.leak);
     if (o.settings.eq) { S.eqp = o.settings.eq.slice(); eqSend(); }   /* backups before 0.6 have none: the FM-1's stays */
     save(); paint();
     $("bkrestmsg").textContent = "Sent. The FM-1 writes the programs to its flash when nothing sounds …";
@@ -862,7 +868,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
       Array.prototype.forEach.call(manualCards[2].querySelectorAll(".bar"), function (b) { b.style.width = w + "px"; });
     }
     manualCards.forEach(function (c) { c._paint(); });
-    ["vtype", "vroute", "perc", "harm", "decay", "vol", "od", "les", "lesx", "tonx", "otype"].forEach(paintSeg);
+    ["vtype", "vroute", "perc", "harm", "decay", "vol", "od", "les", "lesx", "tonx", "otype"].forEach(paintSeg); paintLeak();
     $("swell").value = S.swell; $("swellv").textContent = S.swell;
     $("drv").value = S.drv; $("drvv").textContent = S.drv;
     $("chr").value = S.chr; $("chrv").textContent = S.chr;
