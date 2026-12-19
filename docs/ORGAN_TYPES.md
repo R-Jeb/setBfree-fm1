@@ -1,14 +1,14 @@
 # Organ types
 
 B3 ORGAN has two organ types. The type is set in the web editor (Tone and Reverb page, Extended parameters), by SysEx or by NRPN, and it is
-kept with the settings. **Default** is setBfree's own model, unchanged since the first release. **B3 60ies new** is voiced after recordings of a
+kept with the settings. **Default** is setBfree's own model, unchanged since the first release. **Vintage B3** is voiced after recordings of a
 Synchronus 91 (58 recapped, 65 factory) and a Hammond SK1 (B1 type, B3 tonewheel set and Jim Alfredson's C2-54 set), with the Leslie bypassed,
 the equalizer flat, vibrato/chorus, reverb, overdrive and percussion off.
 
-Everything below applies to the type **B3 60ies new** only. With the type Default and leakage 100 % the output is bit-identical to the
+Everything below applies to the type **Vintage B3** only. With the type Default and crosstalk 100 % the output is bit-identical to the
 release before (checked on the host build).
 
-## What B3 60ies new changes
+## What Vintage B3 changes
 
 ### 1. Harmonics of the wheels
 
@@ -60,18 +60,18 @@ Every wheel of the table (every sixth wheel; wheel 1 is the lowest, 32.7 Hz, whe
 | 91 | 5919.3 | F#8 | -11.9 | – | – |
 | 91 | 5919.3 | F#8 | -11.9 | – | – |
 
-### 3. Leakage (crosstalk): an extended parameter
+### 3. Crosstalk: an extended parameter
 
-setBfree's leakage is the sum of three models, compiled together in the contribution table: tonewheels in the same compartment, the
-terminal strip and the wiring. Every key and drawbar sounds its main wheel and, weaker, a few neighbours. The **Leakage** slider
+setBfree's crosstalk (its leakage) is the sum of three models, compiled together in the contribution table: tonewheels in the same compartment, the
+terminal strip and the wiring. Every key and drawbar sounds its main wheel and, weaker, a few neighbours. The **Crosstalk** slider
 scales all of them together:
 
-- 100 %: setBfree's own leakage (the Default type's).
+- 100 %: setBfree's own crosstalk (the Default type's).
 - 0 %: only the main wheel sounds.
 - up to 200 %.
 
-Choosing the organ type sets it: Default 100 %, B3 60ies new 0 %. In the recordings the single-note leakage (energy outside the harmonic
-series, 8' alone, in dB below the whole) was: Synchronus 91 -32 to -42, SK1 -26 to -34, setBfree -29 to -32, B3 60ies new with 0 % -31 to -44.
+Choosing the organ type sets it: Default 100 %, Vintage B3 0 %. In the recordings the single-note crosstalk (energy outside the harmonic
+series, 8' alone, in dB below the whole) was: Synchronus 91 -32 to -42, SK1 -26 to -34, setBfree -29 to -32, Vintage B3 with 0 % -31 to -44.
 So the Synchronus 91 sits near 0 %, the SK1 somewhere near 30 to 60 %. Settings: NRPN 3/3 (in %), SysEx `7D 42 33 08 [type] [leakage/2]`.
 
 ### 4. Drawbar law: 3 dB per step
@@ -93,7 +93,7 @@ the pedal drawbars; percussion is not affected.
 setBfree lowers the level when several keys are down (-1.2 dB for two keys, -2.0 dB for three). The recordings show it much weaker:
 a chord C4 E4 G4 against the single C4 gets louder by (3 uncorrelated notes would give 4.8 dB):
 
-| Registration | B3 60ies new (before / now) | Synchronus 91 58 | SK1 B1 |
+| Registration | Vintage B3 (before / now) | Synchronus 91 58 | SK1 B1 |
 |---|---|---|---|
 | 8' alone | +1.7 / +3.3 | +3.4 | +4.4 |
 | 888000000 | +2.5 / +4.1 | +4.5 | +5.1 |
@@ -126,7 +126,7 @@ each, 2.5 s apart, 18.5 s per set); sustained 0.4 to 1.6 s windows; levels at th
 
 ## Using the type in setBfree on a Raspberry Pi
 
-`data/b3-60ies-new.cfg` (made by `tools/gen_setbfree_cfg.py` from the same tables) sets the harmonics (`osc.harmonic.w<n>.f2/.f3`),
-the tilt (`osc.eqv.<n>`) and leakage 0 % (the four crosstalk values) in setBfree. The drawbar law and the key compression are
-compiled into setBfree and are not in it. Use it with `setBfree -c b3-60ies-new.cfg`. The tilt is relative to flat wheels and
+`data/vintage-b3.cfg` (made by `tools/gen_setbfree_cfg.py` from the same tables) sets the harmonics (`osc.harmonic.w<n>.f2/.f3`),
+the tilt (`osc.eqv.<n>`) and crosstalk 0 % (the four crosstalk values) in setBfree. The drawbar law and the key compression are
+compiled into setBfree and are not in it. Use it with `setBfree -c vintage-b3.cfg`. The tilt is relative to flat wheels and
 `osc.eqv` cannot be above 1.0, so the whole organ is 6 dB quieter than with the default config.

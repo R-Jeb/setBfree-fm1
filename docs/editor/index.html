@@ -215,9 +215,9 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
           <div class="row" style="margin-top:10px"><button id="clkdef">setBfree's value</button></div>
           <p class="note" style="margin-top:10px">setBfree's <code>osc.attack.click.level</code>: how deep the short burst goes when a key closes (0 to 100 %, setBfree's 0.5 = 50 %). NRPN 3/1 with 14 bits (CC 6 and CC 38: 0.1 %), firmware 0.5. Kept with the settings.</p>
           <div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><span class="lbl">Organ type</span><div class="seg" id="otype"></div></div>
-          <div class="row" style="margin-top:12px"><span class="lbl">Leakage</span><input type="range" id="leak" min="0" max="200" step="5" style="flex:1"><span id="leakv" style="min-width:52px;text-align:right"></span></div>
-          <p class="note" style="margin-top:10px"><b>Default</b> is setBfree's own tone generator: pure sine wheels with setBfree's leakage. <b>B3 60ies new</b> adds the 2nd and 3rd harmonic that real tonewheels have (2nd: −12.5 dB at 65 Hz, −23 dB at 131 Hz, −34 dB at 262 Hz, −43 dB at 523 Hz, measured on a Synchronus 91 and a Hammond SK1) and leaves out setBfree's leakage. NRPN 3/2 (value 0 or 1) or SysEx 08. Kept with the settings.</p>
-          <p class="note" style="margin-top:10px"><b>Leakage</b> (crosstalk between the wheels, 0 to 200 %): 100 % is setBfree's own, its compartment, terminal strip and wiring crosstalk together as they are compiled into the tables. 0 % leaves the main wheel alone. Choosing an organ type sets it, <b>Default</b> 100 % and <b>B3 60ies new</b> 0 % (that type's measured harmonics already contain a real organ's leakage; a little more makes chords duller, as on the SK1 and the Synchronus 91). NRPN 3/3 (value in %, 0..200) or SysEx 08 type leakage/2. Kept with the settings.</p>
+          <div class="row" style="margin-top:12px"><span class="lbl">Crosstalk</span><input type="range" id="leak" min="0" max="200" step="5" style="flex:1"><span id="leakv" style="min-width:52px;text-align:right"></span></div>
+          <p class="note" style="margin-top:10px"><b>Default</b> is setBfree's own sound: direct, in some registrations aggressive. The high drawbars (2', 1 3/5', 1 1/3', 1') stand out because the high wheels are not rolled off. <b>Vintage B3</b> is voiced after 1950/60s B3/C3 recordings (a Synchronus 91 and a Hammond SK1): the high wheels roll off by about 3 dB per octave, every wheel has its 2nd and 3rd harmonic (2nd: &minus;12.5 dB at 65 Hz, &minus;23 dB at 131 Hz, &minus;34 dB at 262 Hz, &minus;43 dB at 523 Hz), the drawbars step by 3 dB as a Hammond's, and a chord adds up with less compression. NRPN 3/2 (value 0 or 1) or SysEx 08. Kept with the settings. Details: docs/ORGAN_TYPES.md in the repository.</p>
+          <p class="note" style="margin-top:10px"><b>Crosstalk</b> (between the wheels, 0 to 200 %): 100 % is setBfree's own, its compartment, terminal strip and wiring crosstalk together as they are compiled into the tables. 0 % leaves the main wheel alone. Choosing an organ type sets it: <b>Default</b> 100 %, <b>Vintage B3</b> 0 % (clean, as the Synchronus 91). About 30 to 60 % is more like the SK1, up to about 65 % adds some of the dirt of an old tone generator. NRPN 3/3 (value in %, 0..200) or SysEx 08 type crosstalk/2. Kept with the settings.</p>
         </div>
       </div>
       <div class="card">
@@ -292,7 +292,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
   if (S.chr === undefined) S.chr = 16;
   if (!S.lesp) S.lesp = [403, 4234, 360, 3573, 161, 321, 4127, 1371];
   if (!S.tonp) S.tonp = [4400, 500];
-  if (S.otype !== 1) S.otype = 0;                  /* the organ type: 0 Default, 1 B3 60ies new */
+  if (S.otype !== 1) S.otype = 0;                  /* the organ type: 0 Default, 1 Vintage B3 */
   if (typeof S.leak !== "number" || S.leak < 0 || S.leak > 200) S.leak = S.otype ? 0 : 100;   /* the leakage in %: setBfree's own = 100 */
   if (!S.eqp || S.eqp.length !== 6) S.eqp = [18, 80, 18, 800, 18, 6000];
   S.tonp[0] = Math.max(4300, Math.min(4500, Math.round(S.tonp[0] / 10) * 10));   /* whole Hz, 430..450 */
@@ -573,7 +573,7 @@ input.hr::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; back
     seg("decay", ["Slow", "Fast"], function () { return S.fast; }, function (i) { S.fast = i; bin(S.ch[0], 82, i); });
     seg("vol", ["Normal", "Soft"], function () { return S.soft; }, function (i) { S.soft = i; bin(S.ch[0], 81, i); });
     seg("od", ["Off", "On"], function () { return S.od; }, function (i) { S.od = i; bin(S.ch[0], 65, i); });
-    seg("otype", ["Default", "B3 60ies new"], function () { return S.otype; }, function (i) { S.otype = i; nrpn14(S.ch[0], 3, 2, i); S.leak = i ? 0 : 100; nrpn14(S.ch[0], 3, 3, S.leak); paintLeak(); save(); });
+    seg("otype", ["Default", "Vintage B3"], function () { return S.otype; }, function (i) { S.otype = i; nrpn14(S.ch[0], 3, 2, i); S.leak = i ? 0 : 100; nrpn14(S.ch[0], 3, 3, S.leak); paintLeak(); save(); });
     $("leak").addEventListener("input", function () { S.leak = +this.value; $("leakv").textContent = S.leak + " %"; });
     $("leak").addEventListener("change", function () { S.leak = +this.value; nrpn14(S.ch[0], 3, 3, S.leak); save(); });
     seg("tonx", ["Off", "On"], function () { return tonExt; }, function (i) { tonExt = i; $("tonxbox").hidden = !i; });

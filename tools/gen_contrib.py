@@ -11,7 +11,7 @@ import pathlib, collections
 
 THR = 0.001
 
-# "B3 60ies new": the tonewheels are not pure sines. The 2nd and 3rd harmonic of a wheel (the wheels one octave and one octave plus a fifth up) are
+# "Vintage B3": the tonewheels are not pure sines. The 2nd and 3rd harmonic of a wheel (the wheels one octave and one octave plus a fifth up) are
 # added to the main wheel's entries. Levels from the recordings of a Synchronus 91 ('58 recapped, '65 factory) and a Hammond SK1 (B1 type, B3 set),
 # single drawbars on C2..C5, dB below the fundamental by the wheel's frequency (Hz): the models agree within about 1 dB on the 2nd, on the 3rd
 # the S91 is lower than the SK1 at 260 Hz and up (the table takes the mean).

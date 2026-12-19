@@ -469,7 +469,7 @@ static void ed_sysex(const uint8_t *p, uint32_t n)   /* p: the bytes between F0 
     slot = n > 4u ? p[4] : 0;
     switch (p[3]) {
     case 0x01: ed_state(); break;                                       /* 01: send the state */
-    case 0x08: {                                                        /* 08 [type]: the organ type (0 Default, 1 "B3 60ies new"); answered as 48 type */
+    case 0x08: {                                                        /* 08 [type]: the organ type (0 Default, 1 "Vintage B3"); answered as 48 type */
         uint8_t d8[2];
         if (n >= 5u && p[4] < ORG_TYPES) org_type = p[4];
         if (n >= 6u && p[5] <= 100u) leak_q = (uint16_t)(p[5] * 2u * 41u + 16u) >> 5;   /* [leakage / 2 in %, 0..100 = 0..200 %] */

@@ -97,7 +97,7 @@ static uint16_t leak_q = 128;                    /* the leakage (crosstalk) of t
 #define CP_END(k, d) (leak_q ? CP_IDX[(k) * 2u + (d) + 1u] : CP_IDX[(k) * 2u + (d)] + 1u)
 #define LKG(g, e, e0) ((e) == (e0) || leak_q == 128u ? (int32_t)(g) : ((int32_t)(g) * (int32_t)leak_q) >> 7)
 #define TILTV(x, w) (org_type ? ((x) * (int32_t)TILT_Q[w]) >> 12 : (x))   /* organ type 1: the wheel's own level (Q12, tools/gen_contrib.py) */
-static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "B3 60ies new" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
+static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "Vintage B3" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
 /* drawbar law: setBfree's is linear (4 = -6 dB); the organ type 1 steps by 3 dB as a Hammond's (4 = -12 dB, as SK1 and Synchronus 91 measured), 1 to 3 a little higher (S91: 1 to 3 dB above the 3 dB steps, SK1: 0 to 1 dB). 16 = a linear step, so 8 = 128 */
 static const int16_t DBT[9] = {0, 14, 19, 26, 32, 45, 64, 91, 128};
 #define DBV(x) (org_type ? (int32_t)DBT[x] : (int32_t)(x) * 16)
