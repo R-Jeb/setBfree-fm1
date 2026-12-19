@@ -144,11 +144,11 @@ with chorus, percussion, overdrive, Leslie and reverb take 6 % more than 10 uppe
 
 ## Organ types
 
-The web editor (Tone and Reverb, Extended parameters) has an **Organ type**: *Default* is setBfree's own sound, unchanged; *B3 60ies new*
+The web editor (Tone and Reverb, Extended parameters) has an **Organ type**: *Default* is setBfree's own sound, unchanged; *Vintage B3*
 is voiced after recordings of a Synchronus 91 and a Hammond SK1: harmonics of the wheels, a level per wheel, a Hammond's 3 dB drawbar
-steps and a softer key compression. A **Leakage** slider (0 to 200 %, 100 % = setBfree's) sets the crosstalk between wheels. What is
+steps and a softer key compression. A **Crosstalk** slider (0 to 200 %, 100 % = setBfree's) sets the crosstalk between wheels. What is
 changed, with the numbers and how they were measured: [docs/ORGAN_TYPES.md](docs/ORGAN_TYPES.md). For a Raspberry Pi running setBfree
-the same voicing is in [data/b3-60ies-new.cfg](data/b3-60ies-new.cfg) (harmonics, tilt and leakage; the drawbar law and the key
+the same voicing is in [data/vintage-b3.cfg](data/vintage-b3.cfg) (harmonics, tilt and crosstalk; the drawbar law and the key
 compression are compiled into setBfree).
 
 ## Not in it (yet)

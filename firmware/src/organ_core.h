@@ -34,6 +34,8 @@ static volatile uint32_t pk_lo, pk_hi, mk_lo, mk_hi, pl_lo, pl_hi, ml_lo, ml_hi,
 static volatile uint32_t load_us, wheels_on;
 static volatile uint32_t sum_pk, sum_clip, out_pk;      /* the sum of the wheels before the preamp: its peak since the screen last looked, and the samples above full scale since the start */
 static volatile uint32_t load_org, load_od, load_rv, load_le;   /* peaks since the screen last looked: organ, preamp, reverb, Leslie (us) */
+static volatile uint8_t les_bypass;             /* the Leslie bypassed (LFO's fourth step): the signal after overdrive and reverb on both channels, as setBfree's
+                                                   whirl bypass; not saved: every start has the Leslie */
 static volatile uint8_t fx_bypass;              /* tests: skip the reverb and the Leslie (the tone generator alone, in mono) */    /* the last block: render time, wheels sounding */
 
 /* ---- the sound (runs in the audio ISR: keep it short, no flash, no screen) */
@@ -95,7 +97,7 @@ static uint16_t leak_q = 128;                    /* the leakage (crosstalk) of t
 #define CP_END(k, d) (leak_q ? CP_IDX[(k) * 2u + (d) + 1u] : CP_IDX[(k) * 2u + (d)] + 1u)
 #define LKG(g, e, e0) ((e) == (e0) || leak_q == 128u ? (int32_t)(g) : ((int32_t)(g) * (int32_t)leak_q) >> 7)
 #define TILTV(x, w) (org_type ? ((x) * (int32_t)TILT_Q[w]) >> 12 : (x))   /* organ type 1: the wheel's own level (Q12, tools/gen_contrib.py) */
-static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "B3 60ies new" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
+static uint8_t org_type;                        /* organ type: 0 = Default (setBfree's), 1 = "Vintage B3" (the wheels' 2nd and 3rd harmonic); set from the main loop, kept with the settings */
 /* drawbar law: setBfree's is linear (4 = -6 dB); the organ type 1 steps by 3 dB as a Hammond's (4 = -12 dB, as SK1 and Synchronus 91 measured), 1 to 3 a little higher (S91: 1 to 3 dB above the 3 dB steps, SK1: 0 to 1 dB). 16 = a linear step, so 8 = 128 */
 static const int16_t DBT[9] = {0, 14, 19, 26, 32, 45, 64, 91, 128};
 #define DBV(x) (org_type ? (int32_t)DBT[x] : (int32_t)(x) * 16)
@@ -511,7 +513,8 @@ static void app_audio(int32_t *out, uint32_t n)
     } else {
         reverb_run(mono, n, P.rev);             /* setBfree's order: overdrive, reverb, Leslie */
         t3 = fm1_ticks();
-        leslie_run(mono, lbuf, rbuf, n, les);
+        if (les_bypass) for (i = 0; i < n; i++) lbuf[i] = rbuf[i] = mono[i];
+        else leslie_run(mono, lbuf, rbuf, n, les);
     }
     eq_run(lbuf, rbuf, n);                      /* the output equalizer (flat: nothing) */
     t4 = fm1_ticks();
