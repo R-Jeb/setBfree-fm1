@@ -5,6 +5,16 @@ All notable changes to B3 ORGAN (setBfree-fm1), per release. The format follows
 [Releases](https://github.com/R-Jeb/setBfree-fm1/releases) page. Since 0.5, settings and your own programs are kept
 through every update.
 
+## [Unreleased]
+
+### Added
+- Swell floor (web editor, Manuals, Level: *Heel down*; NRPN 3/4, SysEx `7D 42 33 08`, third byte; the GLO menu): how quiet
+  the swell is with the pedal closed. *-20 dB* as a B3 (the default, unchanged and bit-identical) or *Silent* as setBfree's own.
+  Kept with the settings.
+- The GLO menu (GLO on the FM-1, GLOBE on the SMK-37), so both can be set on the keyboard without the editor: *VOICE* the
+  organ type (the crosstalk follows it, 100 % / 0 %, as the editor sets it) and *EXP PEDAL* the swell floor. GLO steps the rows,
+  ALGORITHM (SMK-37: K6 or < >) sets them, shown on the bottom line as the save window.
+
 ## [0.8.0] - 2026-12-19
 
 A second organ type. The organ sounds as before until Vintage B3 is chosen.

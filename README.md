@@ -80,6 +80,7 @@ recording to recording by up to 10 dB or more, and the Raspberry Pi has more ene
 | **SEL** | Overdrive on / off |
 | **ENV**, **ARP**, **SEQ**, **PLAY** | Percussion on / off, 2nd / 3rd, fast / slow, soft / normal (screen 1: percussion belongs to the upper manual) |
 | **SAVE** | Store the sound in one of your programs 112 .. 127: SAVE, PRESETS picks the slot (it starts on the program playing if it is one of yours, else on the first free one), SAVE again stores; any other button, or 5 s, cancels. A slot keeps its name, a free one is called USER 112 ..; rename in the editor. The equalizer is not part of a program |
+| **GLO** | A menu on the bottom line (GLO blinks): **VOICE** Default / Vintage B3 (the crosstalk follows the type), **EXP PEDAL** heel down at -20 dB as a B3 / silent. GLO again goes to the next row, and closes after the last; ALGORITHM sets the row (right: Vintage B3 / silent); any other button, or 5 s, closes it |
 | **EDIT** | Free |
 
 The screen has three pages, each with the drawbars of its manual as bars and the other two manuals' values above and below; the switches, the
