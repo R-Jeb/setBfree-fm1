@@ -5,7 +5,9 @@ All notable changes to B3 ORGAN (setBfree-fm1), per release. The format follows
 [Releases](https://github.com/R-Jeb/setBfree-fm1/releases) page. Since 0.5, settings and your own programs are kept
 through every update.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-19
+
+A second organ type. The organ sounds as before until Vintage B3 is chosen.
 
 ### Added
 - Organ type (web editor, Tone and Reverb, Extended parameters; NRPN 3/2, SysEx `7D 42 33 08`): *Default* is unchanged and bit-identical
