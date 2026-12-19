@@ -9,12 +9,12 @@ through every update.
 
 ### Added
 - Organ type (web editor, Tone and Reverb, Extended parameters; NRPN 3/2, SysEx `7D 42 33 08`): *Default* is unchanged and bit-identical
-  to 0.7.4; *B3 60ies new* is voiced after a Synchronus 91 and a Hammond SK1: the 2nd and 3rd harmonic of every wheel (-6/-22 dB at 33 Hz
+  to 0.7.4; *Vintage B3* is voiced after a Synchronus 91 and a Hammond SK1: the 2nd and 3rd harmonic of every wheel (-6/-22 dB at 33 Hz
   down to -52/-58 dB at 1 kHz), a level per wheel (+3.5 dB at 65 Hz, 0 dB at 262 Hz, -6.5 dB at 2 kHz, -12 dB at 6 kHz), a Hammond's
   3 dB drawbar steps (position 4 is -12 dB, was -6 dB) and a quarter of setBfree's key compression.
-- Leakage (extended parameter, NRPN 3/3, SysEx `7D 42 33 08`): the crosstalk between wheels, 0 to 200 %, 100 % is setBfree's own.
-  *Default* starts at 100 %, *B3 60ies new* at 0 %.
-- `data/b3-60ies-new.cfg`: the harmonics, tilt and leakage of the new type as a setBfree configuration for a Raspberry Pi
+- Crosstalk (extended parameter, NRPN 3/3, SysEx `7D 42 33 08`): the crosstalk between wheels, 0 to 200 %, 100 % is setBfree's own.
+  *Default* starts at 100 %, *Vintage B3* at 0 %.
+- `data/vintage-b3.cfg`: the harmonics, tilt and crosstalk of the new type as a setBfree configuration for a Raspberry Pi
   (`tools/gen_setbfree_cfg.py`).
 - docs/ORGAN_TYPES.md: what each type changes, with the numbers and the measuring method.
 
