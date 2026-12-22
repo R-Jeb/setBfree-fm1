@@ -5,7 +5,9 @@ All notable changes to B3 ORGAN (setBfree-fm1), per release. The format follows
 [Releases](https://github.com/R-Jeb/setBfree-fm1/releases) page. Since 0.5, settings and your own programs are kept
 through every update.
 
-## [Unreleased]
+## [0.8.1] - 2026-12-22
+
+The swell's floor and a menu on the keyboard, by bjbuller (#85). Everything else sounds as in 0.8.
 
 ### Added
 - Swell floor (web editor, Manuals, Level: *Heel down*; NRPN 3/4, SysEx `7D 42 33 08`, third byte; the GLO menu): how quiet
