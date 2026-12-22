@@ -72,7 +72,7 @@ scales all of them together:
 
 Choosing the organ type sets it: Default 100 %, Vintage B3 0 %. In the recordings the single-note crosstalk (energy outside the harmonic
 series, 8' alone, in dB below the whole) was: Synchronus 91 -32 to -42, SK1 -26 to -34, setBfree -29 to -32, Vintage B3 with 0 % -31 to -44.
-So the Synchronus 91 sits near 0 %, the SK1 somewhere near 30 to 60 %. Settings: NRPN 3/3 (in %), SysEx `7D 42 33 08 [type] [leakage/2]`.
+So the Synchronus 91 sits near 0 %, the SK1 somewhere near 30 to 60 %. On the keyboard: the GLO menu (GLOBE on the SMK-37), VOICE, sets the type with its crosstalk. Settings: NRPN 3/3 (in %), SysEx `7D 42 33 08 [type] [leakage/2] [swell floor 0..127]` (answered `48` with the same three).
 
 ### 4. Drawbar law: 3 dB per step
 
